@@ -1,0 +1,254 @@
+@import "tailwindcss";
+
+/* ---------- Design tokens (sesuai PRD bagian 23.3 & 23.4) ---------- */
+@theme {
+  --color-ivory: #f5f1e9;
+  --color-mocha: #604632;
+  --color-mocha-dark: #4b3626;
+  /* hover tombol utama */
+  --color-gold: #b99a70;
+  --color-espresso: #30251f;
+  --color-warm-gray: #887d73;
+  --color-warm-gray-dark: #6f655c;
+  /* teks sekunder ukuran kecil (kontras >= 4.5:1) */
+  --color-beige: #e8ded0;
+
+  --color-success: #387a59;
+  --color-warning: #c58b3c;
+  --color-error: #c05252;
+  --color-info: #527a9b;
+
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+  }
+
+  body {
+    @apply bg-ivory font-sans text-espresso antialiased;
+  }
+
+  ::selection {
+    background: rgb(185 154 112 / 0.35);
+  }
+
+  /* Indikator fokus keyboard yang jelas untuk aksesibilitas */
+  :where(a, button, input, select, textarea):focus-visible {
+    outline: 2px solid var(--color-mocha);
+    outline-offset: 2px;
+  }
+
+  /* Autofill browser tetap mengikuti palet */
+  input:-webkit-autofill,
+  input:-webkit-autofill:focus {
+    -webkit-text-fill-color: var(--color-espresso);
+    box-shadow: 0 0 0 1000px #fbf9f5 inset;
+    transition: background-color 9999s ease-out;
+  }
+}
+
+/* Skip link: muncul saat pengguna menekan Tab untuk melewati navigasi */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 50;
+  background-color: var(--color-mocha);
+  color: var(--color-ivory);
+  padding: 0.75rem 1.25rem;
+  border-radius: 0.5rem;
+  font-weight: 600;
+}
+
+.skip-link:focus {
+  left: 1rem;
+  top: 1rem;
+}
+
+/* ---------- Animasi ---------- */
+
+/* Garis ilustrasi "tergambar" (dipakai dengan pathLength={1}) */
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.draw {
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 1;
+  animation: draw var(--t, 1.6s) cubic-bezier(0.65, 0, 0.35, 1) var(--d, 0s) forwards;
+}
+
+/* Api lilin */
+@keyframes flame-in {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes flicker {
+
+  0%,
+  100% {
+    transform: scale(1, 1) rotate(-1.5deg);
+  }
+
+  50% {
+    transform: scale(0.94, 1.08) rotate(1.5deg);
+  }
+}
+
+.flame {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  opacity: 0;
+  animation:
+    flame-in 0.6s ease-out 2.2s forwards,
+    flicker 2.4s ease-in-out 2.8s infinite;
+}
+
+/* Kartu form naik halus dari bawah saat halaman Login / Register dibuka */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(48px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rise-in {
+    animation: rise 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.06s both;
+  }
+}
+
+/* Pesan error bergetar singkat */
+@keyframes shake {
+
+  10%,
+  90% {
+    transform: translateX(-1px);
+  }
+
+  20%,
+  80% {
+    transform: translateX(2px);
+  }
+
+  30%,
+  50%,
+  70% {
+    transform: translateX(-4px);
+  }
+
+  40%,
+  60% {
+    transform: translateX(4px);
+  }
+}
+
+.shake {
+  animation: shake 0.5s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .draw {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+
+  .flame {
+    animation: none;
+    opacity: 1;
+  }
+
+  .rise-in,
+  .shake {
+    animation: none;
+  }
+
+  /* Perlambat putaran spinner daripada menghentikannya agar status loading tetap terlihat */
+  .btn-spinner {
+    animation-duration: 3s;
+  }
+}
+
+/* ---------- Modal <dialog> native: cegah scroll halaman di belakang ---------- */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  background: rgb(48 37 31 / 0.45);
+  backdrop-filter: blur(2px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* ---------- Tabel responsif berbasis container query ---------- */
+.responsive-table-wrapper {
+  overflow: auto;
+  max-inline-size: 100%;
+  container-type: inline-size;
+}
+
+@container (width < 640px) {
+  .responsive-table,
+  .responsive-table thead,
+  .responsive-table tbody,
+  .responsive-table tr,
+  .responsive-table th,
+  .responsive-table td {
+    display: block;
+  }
+
+  .responsive-table thead {
+    display: none;
+  }
+
+  .responsive-table tbody tr {
+    margin-block-end: 0.875rem;
+    border: 1px solid var(--color-beige);
+    border-radius: 0.75rem;
+    background: #ffffff;
+    padding: 0.75rem 1rem;
+  }
+
+  .responsive-table tbody th {
+    padding: 0 0 0.5rem;
+    border-bottom: 1px solid var(--color-beige);
+  }
+
+  .responsive-table tbody td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.5rem 0;
+  }
+
+  .responsive-table tbody td::before {
+    content: attr(data-label);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--color-warm-gray-dark);
+    flex-shrink: 0;
+  }
+}
