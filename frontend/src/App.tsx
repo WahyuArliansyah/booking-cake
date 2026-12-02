@@ -24,6 +24,7 @@ import HomePage from "./pages/customer/HomePage";
 import LoginPage from "./pages/LoginPage";
 import CategoriesPage from "./pages/owner/CategoriesPage";
 import OwnerDashboardPage from "./pages/owner/DashboardPage";
+import ProductionCapacityPage from "./pages/owner/ProductionCapacityPage";
 import ProductsPage from "./pages/owner/ProductsPage";
 import RegisterPage from "./pages/RegisterPage";
 import GuestRoute from "./routes/GuestRoute";
@@ -121,6 +122,7 @@ export default function App() {
                 <Route path="dashboard" element={<OwnerDashboardPage />} />
                 <Route path="categories" element={<CategoriesPage />} />
                 <Route path="products" element={<ProductsPage />} />
+                <Route path="capacity" element={<ProductionCapacityPage />} />
                 <Route path="*" element={<OwnerDashboardPage />} />
               </Route>
             </Route>

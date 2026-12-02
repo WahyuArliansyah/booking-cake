@@ -7,6 +7,7 @@ import { apiLimiter } from "./middleware/rateLimit.middleware";
 import authRoutes from "./routes/auth.routes";
 import categoryRoutes from "./routes/category.routes";
 import productRoutes from "./routes/product.routes";
+import productionSlotRoutes from "./routes/productionSlot.routes";
 
 const app = express();
 
@@ -24,6 +25,7 @@ app.get("/api/health", (_req, res) => {
 app.use("/api/auth", authRoutes);
 app.use("/api/categories", categoryRoutes);
 app.use("/api/products", productRoutes);
+app.use("/api/production-slots", productionSlotRoutes);
 // Modul berikutnya: /api/orders, /api/payments, ...
 
 app.use(notFound);
