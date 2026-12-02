@@ -7,9 +7,11 @@
 // serta ringkasan fitur Customer yang akan dikembangkan pada Tahap 2-5.
 // =============================================================
 
-import { Link } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
+import LoadingScreen from "../../components/LoadingScreen";
 import PlaceholderRoleSummary from "../../components/PlaceholderRoleSummary";
 import { useAuth } from "../../context/AuthContext";
+import { getDefaultRouteByRole } from "../../routes/roleRedirect";
 
 const customerUpcomingFeatures = [
   "Katalog Produk, kategori, harga, dan info stok Ready Stock",
@@ -19,7 +21,17 @@ const customerUpcomingFeatures = [
 ];
 
 export default function HomePage() {
-  const { user, isAuthenticated } = useAuth();
+  const { user, isAuthenticated, isLoading } = useAuth();
+
+  // Tunggu pemeriksaan sesi awal agar Owner/Cashier langsung diarahkan ke dashboard-nya
+  if (isLoading) {
+    return <LoadingScreen message="Memeriksa sesi login Anda..." />;
+  }
+
+  // Jika yang membuka "/" adalah Owner atau Cashier, langsung arahkan ke dashboard masing-masing
+  if (user && (user.role === "owner" || user.role === "cashier")) {
+    return <Navigate to={getDefaultRouteByRole(user.role)} replace />;
+  }
 
   return (
     <div className="space-y-6">
@@ -57,7 +69,7 @@ export default function HomePage() {
             : "Modern Luxury Patisserie"
         }
         subtitle="Halaman utama Customer untuk menjelajahi katalog kue, memilih Ready Stock atau Pre-order, hingga memantau status pesanan."
-        stageBadge="Customer Area · Placeholder"
+        stageBadge="Customer Area"
         upcomingFeatures={customerUpcomingFeatures}
       />
     </div>

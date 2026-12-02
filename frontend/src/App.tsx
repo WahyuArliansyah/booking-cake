@@ -24,6 +24,7 @@ import HomePage from "./pages/customer/HomePage";
 import LoginPage from "./pages/LoginPage";
 import CategoriesPage from "./pages/owner/CategoriesPage";
 import OwnerDashboardPage from "./pages/owner/DashboardPage";
+import ProductsPage from "./pages/owner/ProductsPage";
 import RegisterPage from "./pages/RegisterPage";
 import GuestRoute from "./routes/GuestRoute";
 import ProtectedRoute from "./routes/ProtectedRoute";
@@ -119,6 +120,7 @@ export default function App() {
                 <Route index element={<Navigate to="dashboard" replace />} />
                 <Route path="dashboard" element={<OwnerDashboardPage />} />
                 <Route path="categories" element={<CategoriesPage />} />
+                <Route path="products" element={<ProductsPage />} />
                 <Route path="*" element={<OwnerDashboardPage />} />
               </Route>
             </Route>

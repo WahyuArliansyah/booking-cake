@@ -21,9 +21,9 @@ export default function CashierDashboardPage() {
 
   return (
     <PlaceholderRoleSummary
-      title={`Dashboard Cashier — Halo, ${user?.full_name ?? "Cashier"}`}
+      title={`Halo, ${user?.full_name ?? "Cashier"}`}
       subtitle="Pusat operasional harian untuk memeriksa daftar pesanan, mengonfirmasi pembayaran tunai, dan memperbarui status pesanan customer."
-      stageBadge="Cashier Dashboard · Placeholder"
+      stageBadge="Cashier Dashboard"
       upcomingFeatures={cashierUpcomingFeatures}
     />
   );

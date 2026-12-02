@@ -14,19 +14,6 @@
 /** Role (peran) pengguna di sistem Booking Cake. */
 export type Role = "owner" | "cashier" | "customer";
 
-/**
- * Data profil pengguna yang dikembalikan backend setelah login.
- *
- * Contoh isi:
- * {
- *   id: "abc-123",
- *   email: "john@example.com",
- *   full_name: "John Doe",
- *   phone: "081234567890",
- *   role: "customer",
- *   avatar_url: null
- * }
- */
 export interface User {
   id: string;
   email: string;

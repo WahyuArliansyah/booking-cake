@@ -21,9 +21,9 @@ export default function OwnerDashboardPage() {
 
   return (
     <PlaceholderRoleSummary
-      title={`Dashboard Owner — Halo, ${user?.full_name ?? "Owner"}`}
+      title={`Halo, ${user?.full_name ?? "Owner"}`}
       subtitle="Pusat kendali pemilik toko untuk mengelola katalog produk, kapasitas produksi, peninjauan Custom Cake, akun Cashier, dan laporan penjualan."
-      stageBadge="Owner Dashboard · Placeholder"
+      stageBadge="Owner Dashboard"
       upcomingFeatures={ownerUpcomingFeatures}
     />
   );

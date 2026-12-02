@@ -200,7 +200,7 @@ export default function CategoriesPage() {
       <div className="flex flex-col justify-between gap-4 rounded-2xl border border-beige bg-white p-6 shadow-xs sm:flex-row sm:items-center">
         <div>
           <span className="inline-flex rounded-full border border-gold/40 bg-ivory px-3 py-1 text-xs font-semibold text-mocha">
-            Master Data · Owner
+            Master Data
           </span>
           <h1 className="mt-3 text-2xl font-bold tracking-tight text-espresso">
             Manajemen Kategori
@@ -382,32 +382,29 @@ export default function CategoriesPage() {
                           {cat.is_active ? "Aktif" : "Nonaktif"}
                         </span>
                       </td>
-                      <td data-label="Aksi" className="px-4 py-3.5">
-                        <div className="flex items-center justify-end gap-2">
-                          <button
-                            type="button"
-                            onClick={() => openEditModal(cat)}
-                            disabled={isToggling}
-                            className="inline-flex min-h-9 cursor-pointer items-center rounded-lg border border-beige bg-white px-3 py-1.5 text-xs font-semibold text-espresso transition-colors hover:bg-ivory disabled:opacity-50"
-                          >
-                            Edit
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleToggleActive(cat)}
-                            disabled={isToggling}
-                            className={`inline-flex min-h-9 cursor-pointer items-center rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${cat.is_active
-                              ? "border-warning/40 bg-warning/10 text-espresso hover:bg-warning/20"
-                              : "border-success/40 bg-success/10 text-success hover:bg-success/20"
-                              }`}
-                          >
-                            {isToggling
-                              ? "Menyimpan..."
-                              : cat.is_active
-                                ? "Nonaktifkan"
-                                : "Aktifkan"}
-                          </button>
-                        </div>
+                      <td data-label="Aksi" className="px-4 py-3.5 text-right">
+                        <select
+                          aria-label={`Pilih aksi untuk ${cat.name}`}
+                          value=""
+                          disabled={isToggling}
+                          onChange={(e) => {
+                            const action = e.target.value;
+                            if (action === "edit") {
+                              openEditModal(cat);
+                            } else if (action === "toggle") {
+                              void handleToggleActive(cat);
+                            }
+                          }}
+                          className="min-h-9 cursor-pointer rounded-lg border border-beige bg-white px-3 py-1.5 text-xs font-semibold text-espresso outline-none transition-colors hover:border-gold focus:border-mocha focus:ring-2 focus:ring-gold/30 disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                          <option value="">
+                            {isToggling ? "Menyimpan..." : "Pilih Aksi"}
+                          </option>
+                          <option value="edit">Edit</option>
+                          <option value="toggle">
+                            {cat.is_active ? "Nonaktifkan" : "Aktifkan"}
+                          </option>
+                        </select>
                       </td>
                     </tr>
                   );
