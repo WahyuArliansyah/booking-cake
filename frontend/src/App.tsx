@@ -20,7 +20,9 @@ import CashierLayout from "./layouts/CashierLayout";
 import CustomerLayout from "./layouts/CustomerLayout";
 import OwnerLayout from "./layouts/OwnerLayout";
 import CashierDashboardPage from "./pages/cashier/DashboardPage";
+import CatalogPage from "./pages/customer/CatalogPage";
 import HomePage from "./pages/customer/HomePage";
+import ProductDetailPage from "./pages/customer/ProductDetailPage";
 import LoginPage from "./pages/LoginPage";
 import CategoriesPage from "./pages/owner/CategoriesPage";
 import OwnerDashboardPage from "./pages/owner/DashboardPage";
@@ -90,7 +92,8 @@ export default function App() {
           {/* 2. Rute Area Customer */}
           <Route element={<CustomerLayout />}>
             <Route path="/" element={<HomePage />} />
-            <Route path="/catalog" element={<TempSectionPlaceholder title="Katalog Produk" />} />
+            <Route path="/catalog" element={<CatalogPage />} />
+            <Route path="/products/:id" element={<ProductDetailPage />} />
 
             {/* Rute Customer yang wajib login */}
             <Route element={<ProtectedRoute />}>

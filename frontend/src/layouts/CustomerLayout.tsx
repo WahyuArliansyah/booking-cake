@@ -15,7 +15,7 @@
 // =============================================================
 
 import { useState } from "react";
-import { Link, NavLink, Outlet } from "react-router-dom";
+import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import logoImg from "../assets/logo.png";
 import LogoutButton from "../components/LogoutButton";
 import { useAuth } from "../context/AuthContext";
@@ -28,7 +28,9 @@ const customerNavItems = [
 
 export default function CustomerLayout() {
   const { user, isAuthenticated } = useAuth();
+  const { pathname } = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const isHome = pathname === "/";
 
   return (
     <div className="flex min-h-dvh flex-col bg-ivory text-espresso">
@@ -63,10 +65,9 @@ export default function CustomerLayout() {
                     to={item.to}
                     end={item.to === "/"}
                     className={({ isActive }) =>
-                      `inline-flex min-h-10 items-center rounded-lg px-3.5 py-2 text-sm font-medium transition-colors ${
-                        isActive
-                          ? "bg-mocha text-white"
-                          : "text-espresso hover:bg-beige/60"
+                      `inline-flex min-h-10 items-center rounded-lg px-3.5 py-2 text-sm font-medium transition-colors ${isActive
+                        ? "bg-mocha text-white"
+                        : "text-espresso hover:bg-beige/60"
                       }`
                     }
                   >
@@ -162,8 +163,7 @@ export default function CustomerLayout() {
                     end={item.to === "/"}
                     onClick={() => setMobileMenuOpen(false)}
                     className={({ isActive }) =>
-                      `flex min-h-11 items-center rounded-lg px-3.5 py-2 text-sm font-medium ${
-                        isActive ? "bg-mocha text-white" : "text-espresso hover:bg-beige/50"
+                      `flex min-h-11 items-center rounded-lg px-3.5 py-2 text-sm font-medium ${isActive ? "bg-mocha text-white" : "text-espresso hover:bg-beige/50"
                       }`
                     }
                   >
@@ -205,7 +205,15 @@ export default function CustomerLayout() {
       </header>
 
       {/* Area Konten Utama */}
-      <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className={
+          isHome
+            ? "w-full flex-1"
+            : "mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6"
+        }
+      >
         <Outlet />
       </main>
 

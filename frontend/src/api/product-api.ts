@@ -12,6 +12,16 @@ import type {
   ProductVariantPayload,
 } from "../types/product";
 
+/** GET /products — Ambil katalog produk aktif (publik). */
+export const getActiveProductsApi = (params?: {
+  category_id?: string;
+  search?: string;
+}) => apiClient.get<ApiResponse<Product[]>>("/products", { params });
+
+/** GET /products/:id — Ambil detail 1 produk aktif (publik). */
+export const getActiveProductByIdApi = (id: string) =>
+  apiClient.get<ApiResponse<Product>>(`/products/${id}`);
+
 /** GET /products/manage — Ambil seluruh produk, varian, stok, dan foto (Owner). */
 export const getManageProductsApi = () =>
   apiClient.get<ApiResponse<Product[]>>("/products/manage");
