@@ -15,6 +15,7 @@ import ProductCard from "../../components/customer/ProductCard";
 import { AlertIcon } from "../../components/Icons";
 import type { Category } from "../../types/category";
 import type { Product } from "../../types/product";
+import CategoryDropdown from "../../components/customer/CategoryDrowdown";
 
 export default function CatalogPage() {
   const [products, setProducts] = useState<Product[]>([]);
@@ -107,37 +108,11 @@ export default function CatalogPage() {
             />
           </search>
 
-          <div
-            role="group"
-            aria-label="Filter kategori produk"
-            className="flex flex-wrap gap-2"
-          >
-            <button
-              type="button"
-              onClick={() => setSelectedCategoryId("all")}
-              aria-pressed={selectedCategoryId === "all"}
-              className={`min-h-9 cursor-pointer rounded-full border px-4 py-1.5 text-xs font-semibold transition-colors ${selectedCategoryId === "all"
-                  ? "border-mocha bg-mocha text-ivory"
-                  : "border-beige bg-ivory/60 text-espresso hover:border-gold hover:bg-ivory"
-                }`}
-            >
-              Semua Kategori
-            </button>
-            {categories.map((cat) => (
-              <button
-                key={cat.id}
-                type="button"
-                onClick={() => setSelectedCategoryId(cat.id)}
-                aria-pressed={selectedCategoryId === cat.id}
-                className={`min-h-9 cursor-pointer rounded-full border px-4 py-1.5 text-xs font-semibold transition-colors ${selectedCategoryId === cat.id
-                    ? "border-mocha bg-mocha text-ivory"
-                    : "border-beige bg-ivory/60 text-espresso hover:border-gold hover:bg-ivory"
-                  }`}
-              >
-                {cat.name}
-              </button>
-            ))}
-          </div>
+          <CategoryDropdown
+            categories={categories}
+            selectedId={selectedCategoryId}
+            onSelect={setSelectedCategoryId}>
+          </CategoryDropdown>
         </div>
       </header>
 
@@ -164,7 +139,7 @@ export default function CatalogPage() {
       {/* Loading / Empty / Grid Produk */}
       {isLoading ? (
         <div
-          className="grid grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-3 sm:gap-x-4 md:grid-cols-4 lg:grid-cols-5"
+          className="grid grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-3 sm:gap-x-4 lg:grid-cols-4"
           role="status"
           aria-label="Memuat katalog produk"
         >
@@ -189,7 +164,7 @@ export default function CatalogPage() {
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-3 sm:gap-x-4 md:grid-cols-4 lg:grid-cols-5">
+        <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-3 sm:gap-x-4 lg:grid-cols-4">
           {filteredProducts.map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}

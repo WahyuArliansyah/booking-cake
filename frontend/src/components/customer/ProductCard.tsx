@@ -50,7 +50,7 @@ export default function ProductCard({ product, variant = "default" }: ProductCar
         <Link
           to={detailUrl}
           tabIndex={-1}
-          className={`flex items-center justify-center overflow-hidden rounded-xl bg-beige/55 ${compact ? "aspect-square p-3" : "aspect-[4/5] p-5"
+          className={`flex items-center justify-center overflow-hidden rounded-xl bg-beige/55 ${compact ? "aspect-square p-3 sm:aspect-[4/5]" : "aspect-[4/5] p-5"
             }`}
         >
           {imageUrl ? (

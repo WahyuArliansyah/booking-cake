@@ -14,22 +14,22 @@
 // yang sedang dibuka customer.
 // =============================================================
 
-import { useState } from "react";
+// import { useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import logoImg from "../assets/logo.png";
 import LogoutButton from "../components/LogoutButton";
 import { useAuth } from "../context/AuthContext";
 
 const customerNavItems = [
-  { to: "/", label: "Beranda" },
-  { to: "/catalog", label: "Katalog" },
-  { to: "/orders", label: "Pesanan Saya" },
+  { to: "/", label: "Beranda", icon: "M3 11l9-8 9 8M5 10v10h14V10" },
+  { to: "/catalog", label: "Katalog", icon: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" },
+  { to: "/orders", label: "Pesanan Saya", icon: "M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6" },
 ];
 
 export default function CustomerLayout() {
   const { user, isAuthenticated } = useAuth();
   const { pathname } = useLocation();
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  // const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const isHome = pathname === "/";
 
   return (
@@ -82,10 +82,6 @@ export default function CustomerLayout() {
           <div className="hidden items-center gap-3 md:flex">
             {isAuthenticated && user ? (
               <>
-                <div className="text-right">
-                  <p className="text-sm font-semibold text-espresso">{user.full_name}</p>
-                  <p className="text-xs capitalize text-warm-gray">{user.role}</p>
-                </div>
                 {user.role === "owner" && (
                   <Link
                     to="/owner/dashboard"
@@ -123,85 +119,23 @@ export default function CustomerLayout() {
           </div>
 
           {/* Tombol Menu Mobile */}
-          <button
-            type="button"
-            className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-lg border border-beige text-espresso md:hidden"
-            aria-expanded={mobileMenuOpen}
-            aria-controls="customer-mobile-menu"
-            aria-label={mobileMenuOpen ? "Tutup menu navigasi" : "Buka menu navigasi"}
-            onClick={() => setMobileMenuOpen((prev) => !prev)}
-          >
-            <svg
-              aria-hidden="true"
-              className="h-5 w-5"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={2}
-              viewBox="0 0 24 24"
-            >
-              {mobileMenuOpen ? (
-                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-              ) : (
-                <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
-              )}
-            </svg>
-          </button>
+          {/* Aksi Pengguna (Mobile) */}
+          <div className="md:hidden">
+            {isAuthenticated && user ? (
+              <LogoutButton />
+            ) : (
+              <Link
+                to="/login"
+                aria-label="Masuk"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-beige text-mocha"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden="true">
+                  <path d="M15 3h4v18h-4M10 17l5-5-5-5M15 12H3" />
+                </svg>
+              </Link>
+            )}
+          </div>
         </div>
-
-        {/* Menu Navigasi Mobile */}
-        {mobileMenuOpen && (
-          <nav
-            id="customer-mobile-menu"
-            aria-label="Navigasi Pelanggan Mobile"
-            className="border-t border-beige bg-white px-4 py-3 md:hidden"
-          >
-            <ul className="space-y-1">
-              {customerNavItems.map((item) => (
-                <li key={item.to}>
-                  <NavLink
-                    to={item.to}
-                    end={item.to === "/"}
-                    onClick={() => setMobileMenuOpen(false)}
-                    className={({ isActive }) =>
-                      `flex min-h-11 items-center rounded-lg px-3.5 py-2 text-sm font-medium ${isActive ? "bg-mocha text-white" : "text-espresso hover:bg-beige/50"
-                      }`
-                    }
-                  >
-                    {item.label}
-                  </NavLink>
-                </li>
-              ))}
-            </ul>
-            <div className="mt-3 border-t border-beige pt-3">
-              {isAuthenticated && user ? (
-                <div className="flex items-center justify-between gap-2">
-                  <div>
-                    <p className="text-sm font-semibold text-espresso">{user.full_name}</p>
-                    <p className="text-xs capitalize text-warm-gray">{user.role}</p>
-                  </div>
-                  <LogoutButton onLogoutComplete={() => setMobileMenuOpen(false)} />
-                </div>
-              ) : (
-                <div className="flex gap-2">
-                  <Link
-                    to="/login"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="inline-flex min-h-11 flex-1 items-center justify-center rounded-lg border border-beige text-sm font-medium text-espresso"
-                  >
-                    Masuk
-                  </Link>
-                  <Link
-                    to="/register"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="inline-flex min-h-11 flex-1 items-center justify-center rounded-lg bg-mocha text-sm font-semibold text-white"
-                  >
-                    Daftar
-                  </Link>
-                </div>
-              )}
-            </div>
-          </nav>
-        )}
       </header>
 
       {/* Area Konten Utama */}
@@ -218,9 +152,34 @@ export default function CustomerLayout() {
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-beige bg-white/70 py-5 text-center text-xs text-warm-gray">
+      <footer className="border-t border-beige bg-white/70 pt-5 pb-28 text-center text-xs text-warm-gray md:pb-5">
         <p>Booking Cake &middot; Modern Luxury Patisserie</p>
       </footer>
+      {/* Navigasi Bawah Mengambang (Mobile) */}
+      <nav
+        aria-label="Navigasi Pelanggan Mobile"
+        className="fixed inset-x-5 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-30 mx-auto max-w-sm rounded-3xl border border-mocha/60 bg-white/30 p-2 shadow-lg backdrop-blur-xs md:hidden"
+      >
+        <ul className="flex items-center justify-around">
+          {customerNavItems.map((item) => (
+            <li key={item.to}>
+              <NavLink
+                to={item.to}
+                end={item.to === "/"}
+                aria-label={item.label}
+                className={({ isActive }) =>
+                  `flex h-11 w-14 items-center justify-center rounded-2xl transition-colors ${isActive ? "bg-mocha text-ivory" : "text-warm-gray-dark"
+                  }`
+                }
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6" aria-hidden="true">
+                  <path d={item.icon} />
+                </svg>
+              </NavLink>
+            </li>
+          ))}
+        </ul>
+      </nav>
     </div>
   );
 }
