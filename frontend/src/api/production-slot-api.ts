@@ -17,6 +17,17 @@ interface ApiEnvelope<T> {
     data: T;
 }
 
+// GET /api/production-slots — slot produksi yang tersedia untuk Customer (publik)
+export async function getAvailableSlotsApi(
+    params?: ListSlotsParams
+): Promise<{ data: ApiEnvelope<ProductionSlot[]> }> {
+    const res = await apiClient.get<ApiEnvelope<ProductionSlot[]>>(
+        "/production-slots",
+        { params }
+    );
+    return res;
+}
+
 // GET /api/production-slots/manage — semua slot (aktif & nonaktif)
 export async function getManageSlotsApi(
     params?: ListSlotsParams

@@ -23,6 +23,7 @@ import { useAuth } from "../context/AuthContext";
 const customerNavItems = [
   { to: "/", label: "Beranda", icon: "M3 11l9-8 9 8M5 10v10h14V10" },
   { to: "/catalog", label: "Katalog", icon: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" },
+  { to: "/custom-cake", label: "Custom Kue", icon: "M12 3v3M8 10h8a2 2 0 0 1 2 2v2H6v-2a2 2 0 0 1 2-2zM4 14h16v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-4z" },
   { to: "/orders", label: "Pesanan Saya", icon: "M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6" },
 ];
 
@@ -31,6 +32,8 @@ export default function CustomerLayout() {
   const { pathname } = useLocation();
   // const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const isHome = pathname === "/";
+  // Halaman detail produk: /catalog/:id (atau /products/:id)
+  const isProductDetail = /^\/(catalog|products)\/[^/]+$/.test(pathname);
 
   return (
     <div className="flex min-h-dvh flex-col bg-ivory text-espresso">
@@ -152,34 +155,52 @@ export default function CustomerLayout() {
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-beige bg-white/70 pt-5 pb-28 text-center text-xs text-warm-gray md:pb-5">
-        <p>Booking Cake &middot; Modern Luxury Patisserie</p>
-      </footer>
+      {!isProductDetail && (
+        <footer className="border-t border-beige bg-mocaha/70 pt-5 pb-28 text-center text-xs text-warm-gray md:pb-5">
+          <p>Booking Cake &middot; Modern Luxury Patisserie</p>
+        </footer>
+      )}
       {/* Navigasi Bawah Mengambang (Mobile) */}
-      <nav
-        aria-label="Navigasi Pelanggan Mobile"
-        className="fixed inset-x-5 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-30 mx-auto max-w-sm rounded-3xl border border-mocha/60 bg-white/30 p-2 shadow-lg backdrop-blur-xs md:hidden"
-      >
-        <ul className="flex items-center justify-around">
-          {customerNavItems.map((item) => (
-            <li key={item.to}>
-              <NavLink
-                to={item.to}
-                end={item.to === "/"}
-                aria-label={item.label}
-                className={({ isActive }) =>
-                  `flex h-11 w-14 items-center justify-center rounded-2xl transition-colors ${isActive ? "bg-mocha text-ivory" : "text-warm-gray-dark"
-                  }`
-                }
-              >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6" aria-hidden="true">
-                  <path d={item.icon} />
-                </svg>
-              </NavLink>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      {!isProductDetail && (
+        <nav
+          aria-label="Navigasi Pelanggan Mobile"
+          className="fixed inset-x-5 bottom-[calc(0.8rem+env(safe-area-inset-bottom))] z-30 mx-auto max-w-sm rounded-3xl border border-mocha/60 bg-white/30 p-2 shadow-lg backdrop-blur-xs md:hidden"
+        >
+          <ul className="flex items-center justify-around">
+            {customerNavItems.map((item) => (
+              <li key={item.to}>
+                <NavLink
+                  to={item.to}
+                  end={item.to === "/"}
+                  aria-label={item.label}
+                  className={({ isActive }) =>
+                    `flex h-11 w-14 items-center justify-center rounded-2xl transition duration-500 ease-out [-webkit-tap-highlight-color:transparent] active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100 ${isActive
+                      ? "bg-mocha text-ivory"
+                      : "text-warm-gray-dark hover:bg-beige/60 hover:text-mocha"
+                    }`
+                  }
+                >
+                  {({ isActive }) => (
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={1.8}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                      className={`h-6 w-6 transition-transform duration-200 ease-out motion-reduce:transition-none ${isActive ? "scale-110" : "scale-100"
+                        }`}
+                    >
+                      <path d={item.icon} />
+                    </svg>
+                  )}
+                </NavLink>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
     </div>
   );
 }

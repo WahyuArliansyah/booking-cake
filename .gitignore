@@ -1,16 +1,11 @@
 node_modules/
 dist/
-
-# Environment (jangan commit key rahasia)
 .env
 .env.*
 !.env.example
-
-# Log & file sistem
 *.log
 npm-debug.log*
 .DS_Store
 Thumbs.db
-
 .vscode/
 .idea/

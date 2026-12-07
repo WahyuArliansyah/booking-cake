@@ -8,6 +8,7 @@
 // =============================================================
 
 import { useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import { toApiError } from "../../api/api-client";
 import { getActiveCategoriesApi } from "../../api/category-api";
 import { getActiveProductsApi } from "../../api/product-api";
@@ -170,6 +171,27 @@ export default function CatalogPage() {
           ))}
         </div>
       )}
+
+      {/* Ajakan Custom Cake */}
+      <aside className="flex flex-col justify-between gap-4 rounded-2xl border border-beige bg-white p-6 shadow-xs sm:flex-row sm:items-center sm:p-7">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.08em] text-mocha">
+            Bespoke Patisserie
+          </p>
+          <h2 className="mt-1 font-serif text-xl font-medium text-espresso">
+            Ingin desain kue khusus di luar katalog?
+          </h2>
+          <p className="mt-1 text-sm text-warm-gray-dark">
+            Kirimkan deskripsi konsep, pilihan rasa, ukuran, dan referensi gambar untuk ditinjau langsung oleh tim kami.
+          </p>
+        </div>
+        <Link
+          to="/custom-cake"
+          className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl bg-mocha px-5 py-2.5 text-xs font-semibold text-ivory transition-colors hover:bg-mocha-dark"
+        >
+          Ajukan Custom Cake
+        </Link>
+      </aside>
     </section>
   );
 }

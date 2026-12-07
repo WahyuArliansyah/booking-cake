@@ -20,8 +20,12 @@ import CashierLayout from "./layouts/CashierLayout";
 import CustomerLayout from "./layouts/CustomerLayout";
 import OwnerLayout from "./layouts/OwnerLayout";
 import CashierDashboardPage from "./pages/cashier/DashboardPage";
+import BookingPage from "./pages/customer/BookingPage";
 import CatalogPage from "./pages/customer/CatalogPage";
+import CustomCakePage from "./pages/customer/CustomCakePage";
 import HomePage from "./pages/customer/HomePage";
+import OrderDetailPage from "./pages/customer/OrderDetailPage";
+import OrdersPage from "./pages/customer/OrdersPage";
 import ProductDetailPage from "./pages/customer/ProductDetailPage";
 import LoginPage from "./pages/LoginPage";
 import CategoriesPage from "./pages/owner/CategoriesPage";
@@ -59,20 +63,6 @@ function TempAuthPlaceholder({ title }: { title: string }) {
   );
 }
 
-/**
- * Placeholder sementara untuk sub-halaman Customer yang belum dibuat.
- */
-function TempSectionPlaceholder({ title }: { title: string }) {
-  return (
-    <div className="rounded-2xl border border-beige bg-white p-8 shadow-xs">
-      <h1 className="text-2xl font-bold text-espresso">{title}</h1>
-      <p className="mt-2 text-sm text-warm-gray">
-        Halaman ini merupakan placeholder sementara dan akan diisi sesuai tahap pengembangan PRD.
-      </p>
-    </div>
-  );
-}
-
 export default function App() {
   return (
     <BrowserRouter>
@@ -98,10 +88,10 @@ export default function App() {
             {/* Rute Customer yang wajib login */}
             <Route element={<ProtectedRoute />}>
               <Route element={<RoleRoute allowedRoles={["customer"]} />}>
-                <Route
-                  path="/orders"
-                  element={<TempSectionPlaceholder title="Pesanan Saya" />}
-                />
+                <Route path="/booking" element={<BookingPage />} />
+                <Route path="/custom-cake" element={<CustomCakePage />} />
+                <Route path="/orders" element={<OrdersPage />} />
+                <Route path="/orders/:id" element={<OrderDetailPage />} />
               </Route>
             </Route>
           </Route>
