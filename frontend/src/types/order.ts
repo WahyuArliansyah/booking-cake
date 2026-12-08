@@ -65,11 +65,12 @@ export interface OrderItem {
 
 export interface PaymentRecord {
   id: string;
-  payment_type: "dp" | "full" | "remaining";
-  payment_method: string;
+  payment_type: "dp" | "final";
+  payment_method: "bank" | "va" | "cash" | string;
   amount: number;
   payment_status: PaymentStatus;
   reference_number: string | null;
+  verified_by?: string | null;
   paid_at: string | null;
   created_at: string;
 }

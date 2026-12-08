@@ -326,12 +326,23 @@ export default function OrdersPage() {
                       )}
                     </div>
 
-                    <Link
-                      to={`/orders/${order.id}`}
-                      className="inline-flex min-h-11 items-center rounded-xl border border-mocha px-4 py-2 text-xs font-semibold text-mocha transition-colors hover:bg-mocha hover:text-ivory"
-                    >
-                      Lihat Detail
-                    </Link>
+                    <div className="flex flex-wrap items-center gap-2">
+                      {order.order_status === "pending_payment" &&
+                        Number(order.dp_amount) > 0 && (
+                          <Link
+                            to={`/orders/${order.id}/payment`}
+                            className="inline-flex min-h-11 items-center rounded-xl bg-mocha px-4 py-2 text-xs font-semibold text-ivory transition-colors hover:bg-mocha-dark"
+                          >
+                            Bayar DP
+                          </Link>
+                        )}
+                      <Link
+                        to={`/orders/${order.id}`}
+                        className="inline-flex min-h-11 items-center rounded-xl border border-mocha px-4 py-2 text-xs font-semibold text-mocha transition-colors hover:bg-mocha hover:text-ivory"
+                      >
+                        Lihat Detail
+                      </Link>
+                    </div>
                   </div>
                 </div>
               </article>

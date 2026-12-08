@@ -218,6 +218,17 @@ export default function OrderDetailPage() {
     order.order_status === "pending_confirmation";
   const items = order.order_items ?? [];
   const payments = order.payments ?? [];
+  const dpPaid = payments.some(
+    (p) => p.payment_type === "dp" && p.payment_status === "paid"
+  );
+  const finalPaid = payments.some(
+    (p) => p.payment_type === "final" && p.payment_status === "paid"
+  );
+  const canPayRemaining =
+    ["confirmed", "in_progress", "ready_for_pickup"].includes(order.order_status) &&
+    dpPaid &&
+    !finalPaid &&
+    Number(order.remaining_amount) > 0;
 
   return (
     <div className="space-y-6">
@@ -534,11 +545,35 @@ export default function OrderDetailPage() {
               </p>
             )}
 
-            {order.order_status === "pending_payment" && (
-              <div className="mt-4 rounded-xl border border-gold/50 bg-ivory p-3.5 text-xs leading-relaxed text-espresso">
-                <strong>Pembayaran DP 50% ({formatRupiah(Number(order.dp_amount))}):</strong>{" "}
-                Alur simulasi pembayaran DP &amp; pelunasan akan terhubung pada{" "}
-                <strong>Tahap 4 (Modul Pembayaran)</strong>.
+            {order.order_status === "pending_payment" && Number(order.dp_amount) > 0 && (
+              <div className="mt-4 space-y-3 rounded-xl border border-gold/60 bg-ivory p-4 text-xs leading-relaxed text-espresso">
+                <p>
+                  Silakan selesaikan pembayaran{" "}
+                  <strong>DP 50% ({formatRupiah(Number(order.dp_amount))})</strong>{" "}
+                  sebelum batas reservasi berakhir.
+                </p>
+                <Link
+                  to={`/orders/${order.id}/payment`}
+                  className="flex min-h-11 w-full items-center justify-center rounded-xl bg-mocha px-4 py-2.5 text-xs font-semibold text-ivory transition-colors hover:bg-mocha-dark"
+                >
+                  Bayar DP 50% Sekarang
+                </Link>
+              </div>
+            )}
+
+            {canPayRemaining && (
+              <div className="mt-4 space-y-3 rounded-xl border border-gold/60 bg-ivory p-4 text-xs leading-relaxed text-espresso">
+                <p>
+                  Sisa pelunasan sebesar{" "}
+                  <strong>{formatRupiah(Number(order.remaining_amount))}</strong> dapat
+                  dibayar via simulasi Bank/VA atau tunai saat pengambilan di toko.
+                </p>
+                <Link
+                  to={`/orders/${order.id}/payment`}
+                  className="flex min-h-11 w-full items-center justify-center rounded-xl bg-mocha px-4 py-2.5 text-xs font-semibold text-ivory transition-colors hover:bg-mocha-dark"
+                >
+                  Lunasi Sisa Pembayaran
+                </Link>
               </div>
             )}
 
@@ -553,15 +588,21 @@ export default function OrderDetailPage() {
                       key={p.id}
                       className="flex items-center justify-between gap-2 rounded-xl bg-ivory/60 px-3 py-2"
                     >
-                      <div>
+                      <div className="min-w-0">
                         <p className="font-semibold uppercase text-espresso">
-                          {p.payment_type} · {p.payment_method}
+                          {p.payment_type === "dp" ? "DP 50%" : "Pelunasan"} ·{" "}
+                          {p.payment_method}
                         </p>
                         <p className="text-warm-gray-dark">
                           {PAYMENT_STATUS_LABEL[p.payment_status]}
                         </p>
+                        {p.reference_number && (
+                          <p className="truncate font-mono text-[10px] text-warm-gray-dark">
+                            {p.reference_number}
+                          </p>
+                        )}
                       </div>
-                      <span className="font-bold text-mocha">
+                      <span className="shrink-0 font-bold text-mocha">
                         {formatRupiah(Number(p.amount))}
                       </span>
                     </li>

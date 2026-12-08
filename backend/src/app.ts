@@ -7,6 +7,7 @@ import { apiLimiter } from "./middleware/rateLimit.middleware";
 import authRoutes from "./routes/auth.routes";
 import categoryRoutes from "./routes/category.routes";
 import orderRoutes from "./routes/order.routes";
+import paymentRoutes from "./routes/payment.routes";
 import productRoutes from "./routes/product.routes";
 import productionSlotRoutes from "./routes/productionSlot.routes";
 
@@ -28,7 +29,8 @@ app.use("/api/categories", categoryRoutes);
 app.use("/api/products", productRoutes);
 app.use("/api/production-slots", productionSlotRoutes);
 app.use("/api/orders", orderRoutes);
-// Modul berikutnya: /api/payments, ...
+app.use("/api/payments", paymentRoutes);
+// Modul berikutnya: /api/staff, /api/reports, ...
 
 app.use(notFound);
 app.use(errorHandler);

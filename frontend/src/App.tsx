@@ -26,6 +26,7 @@ import CustomCakePage from "./pages/customer/CustomCakePage";
 import HomePage from "./pages/customer/HomePage";
 import OrderDetailPage from "./pages/customer/OrderDetailPage";
 import OrdersPage from "./pages/customer/OrdersPage";
+import PaymentPage from "./pages/customer/PaymentPage";
 import ProductDetailPage from "./pages/customer/ProductDetailPage";
 import LoginPage from "./pages/LoginPage";
 import CategoriesPage from "./pages/owner/CategoriesPage";
@@ -92,6 +93,7 @@ export default function App() {
                 <Route path="/custom-cake" element={<CustomCakePage />} />
                 <Route path="/orders" element={<OrdersPage />} />
                 <Route path="/orders/:id" element={<OrderDetailPage />} />
+                <Route path="/orders/:id/payment" element={<PaymentPage />} />
               </Route>
             </Route>
           </Route>
