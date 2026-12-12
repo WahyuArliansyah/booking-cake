@@ -9,6 +9,11 @@ import {
   releaseExpiredOrders,
   uploadCustomReference,
 } from "../controllers/order.controller";
+import {
+  getOperationalSummary,
+  listManageOrders,
+  updateOrderStatus,
+} from "../controllers/orderStaff.controller";
 import { authenticate } from "../middleware/auth.middleware";
 import { customerOnly, staffOnly } from "../middleware/role.middleware";
 import { uploadProductImageMiddleware } from "../middleware/upload.middleware";
@@ -34,7 +39,10 @@ router.post(
 );
 router.post("/:id/cancel", authenticate, customerOnly, cancelMyOrder);
 
-// Khusus Staff (Cashier & Owner): lepas reservasi kedaluwarsa
+// Khusus Staff (Cashier & Owner): ringkasan, daftar pesanan masuk, update status & lepas kedaluwarsa
+router.get("/manage/summary", authenticate, staffOnly, getOperationalSummary);
+router.get("/manage", authenticate, staffOnly, listManageOrders);
+router.patch("/:id/status", authenticate, staffOnly, updateOrderStatus);
 router.post("/release-expired", authenticate, staffOnly, releaseExpiredOrders);
 
 // Customer (milik sendiri) atau Staff/Owner: detail & ringkasan pesanan

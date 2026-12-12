@@ -4,9 +4,11 @@ import { env } from "../config/env";
 import { supabaseAdmin } from "../config/supabase";
 import { detectImageExtension } from "../middleware/upload.middleware";
 import {
+  attachCustomerProfiles,
   calculateDpBreakdown,
   computeReservationExpiry,
   generateOrderNumber,
+  ORDER_DETAIL_SELECT,
   recordOrderStatusHistory,
   releaseProductionSlot,
   releaseReservationsForCancelledOrder,
@@ -106,71 +108,6 @@ const cancelOrderSchema = z.object({
     .max(300, "Alasan pembatalan maksimal 300 karakter")
     .optional(),
 });
-
-const ORDER_DETAIL_SELECT = `
-  id,
-  order_number,
-  customer_id,
-  production_slot_id,
-  pickup_date,
-  pickup_time,
-  notes,
-  subtotal,
-  total_amount,
-  dp_amount,
-  remaining_amount,
-  order_status,
-  reservation_expires_at,
-  confirmed_by,
-  confirmed_at,
-  created_at,
-  updated_at,
-  order_items (
-    id,
-    order_id,
-    product_id,
-    variant_id,
-    order_type,
-    product_name_snapshot,
-    variant_snapshot,
-    quantity,
-    unit_price,
-    subtotal,
-    item_notes,
-    custom_requests (
-      id,
-      order_item_id,
-      design_description,
-      flavor_request,
-      size_request,
-      reference_image_url,
-      proposed_price,
-      estimated_completion_at,
-      approval_status,
-      reviewed_by,
-      reviewed_at,
-      created_at
-    )
-  ),
-  payments (
-    id,
-    payment_type,
-    payment_method,
-    amount,
-    payment_status,
-    reference_number,
-    paid_at,
-    created_at
-  ),
-  order_status_history (
-    id,
-    old_status,
-    new_status,
-    changed_by,
-    notes,
-    created_at
-  )
-`;
 
 /* ---------- Helper Lookup Slot ---------- */
 
@@ -718,6 +655,11 @@ export const getOrderDetail = asyncHandler(async (req, res) => {
 
   if (req.user!.role === "customer" && order.customer_id !== req.user!.id) {
     throw new AppError(403, "Anda tidak dapat mengakses pesanan pengguna lain.");
+  }
+
+  if (req.user!.role !== "customer") {
+    const [enriched] = await attachCustomerProfiles([order]);
+    return res.json({ success: true, data: enriched });
   }
 
   res.json({ success: true, data: order });

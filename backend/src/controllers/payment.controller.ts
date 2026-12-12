@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { supabaseAdmin } from "../config/supabase";
 import {
+  attachCustomerProfiles,
   recordOrderStatusHistory,
   releaseReservationsForCancelledOrder,
 } from "../services/order.service";
@@ -41,6 +42,13 @@ const correctPaymentSchema = z.object({
     .trim()
     .min(5, "Alasan koreksi minimal 5 karakter")
     .max(300, "Alasan koreksi maksimal 300 karakter"),
+});
+
+const listManagePaymentsQuerySchema = z.object({
+  status: z.enum(["pending", "paid", "failed", "refunded"]).optional(),
+  method: paymentMethodSchema.optional(),
+  type: z.enum(["dp", "final"]).optional(),
+  search: z.string().trim().max(100).optional(),
 });
 
 /* ---------- Helper Internal ---------- */
@@ -96,6 +104,95 @@ async function ensureNotExpiredOrRelease(
 }
 
 /* ---------- Handler Pembayaran ---------- */
+
+// GET /api/payments/manage — Daftar seluruh transaksi pembayaran untuk verifikasi Cashier & Owner
+export const listManagePayments = asyncHandler(async (req, res) => {
+  const queryParams = listManagePaymentsQuerySchema.parse(req.query);
+
+  let dbQuery = supabaseAdmin
+    .from("payments")
+    .select(
+      `
+      id,
+      order_id,
+      payment_type,
+      payment_method,
+      amount,
+      payment_status,
+      reference_number,
+      verified_by,
+      paid_at,
+      created_at,
+      orders (
+        id,
+        order_number,
+        customer_id,
+        order_status,
+        pickup_date,
+        pickup_time,
+        total_amount,
+        dp_amount,
+        remaining_amount
+      )
+    `
+    )
+    .order("created_at", { ascending: false });
+
+  if (queryParams.status) {
+    dbQuery = dbQuery.eq("payment_status", queryParams.status);
+  }
+  if (queryParams.method) {
+    dbQuery = dbQuery.eq("payment_method", queryParams.method);
+  }
+  if (queryParams.type) {
+    dbQuery = dbQuery.eq("payment_type", queryParams.type);
+  }
+
+  const { data: rows, error } = await dbQuery;
+  if (error) {
+    throw new AppError(500, "Gagal memuat daftar pembayaran.");
+  }
+
+  const normalized = (rows ?? []).map((row) => {
+    const orderObj = Array.isArray(row.orders) ? row.orders[0] : row.orders;
+    return {
+      ...row,
+      orders: orderObj ?? null,
+    };
+  });
+
+  const orderContexts = normalized
+    .map((r) => r.orders)
+    .filter((o): o is NonNullable<typeof o> => Boolean(o));
+
+  const enrichedOrders = await attachCustomerProfiles(orderContexts);
+  const orderWithCustomerMap = new Map(enrichedOrders.map((o) => [o.id, o]));
+
+  const withCustomers = normalized.map((row) => ({
+    ...row,
+    order: row.orders ? orderWithCustomerMap.get(row.orders.id) ?? row.orders : null,
+    orders: undefined,
+  }));
+
+  const searchTerm = queryParams.search?.toLowerCase();
+  const filtered = withCustomers.filter((item) => {
+    if (!searchTerm) return true;
+    const matchRef = item.reference_number?.toLowerCase().includes(searchTerm) ?? false;
+    const matchOrder =
+      item.order?.order_number?.toLowerCase().includes(searchTerm) ?? false;
+    const orderWithCust = item.order as
+      | { customer?: { full_name?: string; email?: string } | null }
+      | null;
+    const matchCustomer =
+      orderWithCust?.customer?.full_name?.toLowerCase().includes(searchTerm) ?? false;
+    return matchRef || matchOrder || matchCustomer;
+  });
+
+  res.json({
+    success: true,
+    data: filtered,
+  });
+});
 
 // GET /api/payments/order/:orderId — Ringkasan pembayaran, instruksi & riwayat transaksi order
 export const getOrderPaymentSummary = asyncHandler(async (req, res) => {

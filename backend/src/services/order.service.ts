@@ -3,6 +3,111 @@ import { env } from "../config/env";
 import { supabaseAdmin } from "../config/supabase";
 import { AppError } from "../utils/app-error";
 
+export const ORDER_DETAIL_SELECT = `
+  id,
+  order_number,
+  customer_id,
+  production_slot_id,
+  pickup_date,
+  pickup_time,
+  notes,
+  subtotal,
+  total_amount,
+  dp_amount,
+  remaining_amount,
+  order_status,
+  reservation_expires_at,
+  confirmed_by,
+  confirmed_at,
+  created_at,
+  updated_at,
+  order_items (
+    id,
+    order_id,
+    product_id,
+    variant_id,
+    order_type,
+    product_name_snapshot,
+    variant_snapshot,
+    quantity,
+    unit_price,
+    subtotal,
+    item_notes,
+    custom_requests (
+      id,
+      order_item_id,
+      design_description,
+      flavor_request,
+      size_request,
+      reference_image_url,
+      proposed_price,
+      estimated_completion_at,
+      approval_status,
+      reviewed_by,
+      reviewed_at,
+      created_at
+    )
+  ),
+  payments (
+    id,
+    payment_type,
+    payment_method,
+    amount,
+    payment_status,
+    reference_number,
+    verified_by,
+    paid_at,
+    created_at
+  ),
+  order_status_history (
+    id,
+    old_status,
+    new_status,
+    changed_by,
+    notes,
+    created_at
+  )
+`;
+
+export interface CustomerProfileSummary {
+  id: string;
+  full_name: string;
+  email: string;
+  phone: string | null;
+}
+
+/**
+ * Menggabungkan ringkasan profil customer ke daftar pesanan secara batch
+ * (aman dari bentrok multi-FK `customer_id`/`confirmed_by` di PostgREST).
+ */
+export async function attachCustomerProfiles<T extends { customer_id: string }>(
+  orders: T[]
+): Promise<Array<T & { customer: CustomerProfileSummary | null }>> {
+  const customerIds = [...new Set(orders.map((o) => o.customer_id).filter(Boolean))];
+  if (customerIds.length === 0) {
+    return orders.map((o) => ({ ...o, customer: null }));
+  }
+
+  const { data: profiles, error } = await supabaseAdmin
+    .from("profiles")
+    .select("id, full_name, email, phone")
+    .in("id", customerIds);
+
+  if (error) {
+    console.error("Gagal memuat profil customer untuk pesanan:", error.message);
+    return orders.map((o) => ({ ...o, customer: null }));
+  }
+
+  const profileMap = new Map(
+    (profiles ?? []).map((p) => [p.id, p as CustomerProfileSummary])
+  );
+
+  return orders.map((o) => ({
+    ...o,
+    customer: profileMap.get(o.customer_id) ?? null,
+  }));
+}
+
 /* ---------- Helper Perhitungan & Nomor Pesanan ---------- */
 
 /** Menghasilkan nomor pesanan unik, mis. BC-20261207-A3F91C. */

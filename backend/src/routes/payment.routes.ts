@@ -5,6 +5,7 @@ import {
   getOrderPaymentSummary,
   initiateDpPayment,
   initiateOrCollectFinalPayment,
+  listManagePayments,
   simulatePaymentResult,
 } from "../controllers/payment.controller";
 import { authenticate } from "../middleware/auth.middleware";
@@ -15,6 +16,9 @@ import {
 } from "../middleware/role.middleware";
 
 const router = Router();
+
+// Khusus Staff (Cashier & Owner): daftar semua pembayaran untuk verifikasi & audit
+router.get("/manage", authenticate, staffOnly, listManagePayments);
 
 // Customer (pemilik) atau Staff/Owner: ringkasan pembayaran & instruksi 1 pesanan
 router.get("/order/:orderId", authenticate, getOrderPaymentSummary);

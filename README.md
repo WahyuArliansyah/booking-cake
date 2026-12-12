@@ -17,8 +17,8 @@ Aplikasi web pemesanan kue berbasis konsep **Modern Luxury Patisserie** yang mem
 - [x] **Fondasi Backend & Auth** — Register, Login, Refresh Token, Logout, Forgot Password, Middleware JWT & Role Guard (`backend/`).
 - [x] **Fondasi Frontend & Auth UI** — Token Strategy, Route Guard per Role, Layout Customer/Cashier/Owner, Halaman Login & Register (`frontend/`).
 - [x] **Manajemen Kategori (Owner)** — CRUD kategori produk + pencatatan `audit_logs`.
-- [ ] **Manajemen Produk, Varian & Stok** *(tahap berikutnya)*.
-- [ ] **Katalog Produk, Booking, Pembayaran DP 50%, & Dashboard Operasional**.
+- [x] **Manajemen Produk, Varian & Stok**.
+- [ ] **Katalog Produk, Booking, Pembayaran DP 50%, & Dashboard Operasional** *(tahap berikutnya)*.
 
 ## Teknologi yang Digunakan
 
