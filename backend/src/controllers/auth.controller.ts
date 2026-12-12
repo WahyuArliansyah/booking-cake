@@ -4,6 +4,8 @@ import { env } from "../config/env";
 import { createAuthClient, supabaseAdmin } from "../config/supabase";
 import { AppError } from "../utils/app-error";
 import { asyncHandler } from "../utils/async-handler";
+import crypto from "node:crypto";
+import { detectImageExtension } from "../middleware/upload.middleware";
 
 /* ---------- Schema validasi ---------- */
 
@@ -49,9 +51,8 @@ const forgotSchema = z.object({ email: emailSchema });
 // Sengaja TIDAK ada field role/email: customer tidak boleh mengubahnya
 const updateProfileSchema = z
     .object({
-        full_name: z.string().trim().min(2).max(100).optional(),
-        phone: phoneSchema.nullable().optional(),
-        avatar_url: z.string().url().nullable().optional(),
+        full_name: fullNameSchema.optional(),
+        phone: phoneSchema.nullable().optional()
     })
     .refine((v) => Object.keys(v).length > 0, { message: "Tidak ada data yang diubah" });
 
@@ -64,7 +65,109 @@ const formatSession = (s: Session) => ({
     expires_at: s.expires_at,
 });
 
+const PROFILE_SELECT = "id, email, full_name, phone, role, avatar_url";
+const AVATAR_PUBLIC_MARKER = `/storage/v1/object/public/${env.SUPABASE_AVATAR_BUCKET}/`;
+
+/** Ambil path file di Storage dari URL publik. Null jika bukan file kita. */
+function extractAvatarPath(url: string | null): string | null {
+    if (!url) return null;
+    const idx = url.indexOf(AVATAR_PUBLIC_MARKER);
+    if (idx === -1) return null;
+    return decodeURIComponent(url.slice(idx + AVATAR_PUBLIC_MARKER.length).split("?")[0]);
+}
+
+/**
+ * Hapus file foto lama (best effort, kegagalan hanya dicatat).
+ * Hanya menghapus file di folder milik user itu sendiri, supaya URL lama yang
+ * dulu bisa diisi sembarang tidak dipakai untuk menghapus file orang lain.
+ */
+async function removeStoredAvatar(userId: string, avatarUrl: string | null) {
+    const path = extractAvatarPath(avatarUrl);
+    if (!path || !path.startsWith(`${userId}/`)) return;
+
+    const { error } = await supabaseAdmin.storage
+        .from(env.SUPABASE_AVATAR_BUCKET)
+        .remove([path]);
+    if (error) console.error("Gagal menghapus foto profil lama:", error.message);
+}
+
 /* ---------- Handler ---------- */
+
+// POST /api/auth/me/avatar — Unggah foto profil (field form: avatar)
+export const uploadAvatar = asyncHandler(async (req, res) => {
+    if (!req.file) {
+        throw new AppError(400, "File foto wajib diunggah (field: avatar).");
+    }
+
+    const ext = detectImageExtension(req.file.buffer, req.file.mimetype);
+    if (!ext) {
+        throw new AppError(400, "Format foto harus JPG, PNG, atau WebP.");
+    }
+
+    const userId = req.user!.id;
+
+    const { data: current, error: findErr } = await supabaseAdmin
+        .from("profiles")
+        .select("avatar_url")
+        .eq("id", userId)
+        .single();
+    if (findErr || !current) throw new AppError(404, "Profil tidak ditemukan.");
+
+    // Path ditentukan server dari ID user, nama file acak (sekaligus mengganti cache)
+    const storagePath = `${userId}/${crypto.randomUUID()}.${ext}`;
+    const { error: uploadErr } = await supabaseAdmin.storage
+        .from(env.SUPABASE_AVATAR_BUCKET)
+        .upload(storagePath, req.file.buffer, {
+            contentType: req.file.mimetype,
+            upsert: false,
+        });
+    if (uploadErr) throw new AppError(500, "Gagal mengunggah foto profil.");
+
+    const { data: publicData } = supabaseAdmin.storage
+        .from(env.SUPABASE_AVATAR_BUCKET)
+        .getPublicUrl(storagePath);
+
+    const { data: updated, error: updErr } = await supabaseAdmin
+        .from("profiles")
+        .update({ avatar_url: publicData.publicUrl, updated_at: new Date().toISOString() })
+        .eq("id", userId)
+        .select(PROFILE_SELECT)
+        .single();
+
+    if (updErr || !updated) {
+        // Jangan tinggalkan file yatim di Storage
+        await supabaseAdmin.storage.from(env.SUPABASE_AVATAR_BUCKET).remove([storagePath]);
+        throw new AppError(500, "Gagal menyimpan foto profil.");
+    }
+
+    await removeStoredAvatar(userId, current.avatar_url);
+
+    res.json({ success: true, message: "Foto profil diperbarui.", data: updated });
+});
+
+// DELETE /api/auth/me/avatar — Hapus foto profil
+export const deleteAvatar = asyncHandler(async (req, res) => {
+    const userId = req.user!.id;
+
+    const { data: current, error: findErr } = await supabaseAdmin
+        .from("profiles")
+        .select("avatar_url")
+        .eq("id", userId)
+        .single();
+    if (findErr || !current) throw new AppError(404, "Profil tidak ditemukan.");
+
+    const { data: updated, error: updErr } = await supabaseAdmin
+        .from("profiles")
+        .update({ avatar_url: null, updated_at: new Date().toISOString() })
+        .eq("id", userId)
+        .select(PROFILE_SELECT)
+        .single();
+    if (updErr || !updated) throw new AppError(500, "Gagal menghapus foto profil.");
+
+    await removeStoredAvatar(userId, current.avatar_url);
+
+    res.json({ success: true, message: "Foto profil dihapus.", data: updated });
+});
 
 // Register
 export const register = asyncHandler(async (req, res) => {

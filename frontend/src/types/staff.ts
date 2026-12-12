@@ -114,6 +114,17 @@ export interface ConfirmCashResult {
     summary: OrderPaymentSummary;
 }
 
+/** Payload POST /payments/:paymentId/correct (khusus Owner, PRD §15 No. 16). */
+export interface CorrectPaymentPayload {
+    new_status: "failed" | "refunded";
+    reason: string;
+}
+
+export interface CorrectPaymentResult {
+    payment: Omit<ManagedPayment, "order">;
+    summary: OrderPaymentSummary;
+}
+
 // ---------- Pesanan kedaluwarsa ----------
 
 export interface ReleaseExpiredResult {

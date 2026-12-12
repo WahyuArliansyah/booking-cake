@@ -17,8 +17,8 @@ import DashboardLayout, { type DashboardNavItem } from "./DashboardLayout";
 
 const baseCashierNavItems: DashboardNavItem[] = [
   { to: "/cashier/dashboard", label: "Dashboard" },
-  { to: "/cashier/orders", label: "Daftar Pesanan", badge: "Segera" },
-  { to: "/cashier/payments", label: "Verifikasi Pembayaran", badge: "Segera" },
+  { to: "/cashier/orders", label: "Daftar Pesanan" },
+  { to: "/cashier/payments", label: "Verifikasi Pembayaran" },
 ];
 
 export default function CashierLayout() {

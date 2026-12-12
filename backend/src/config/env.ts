@@ -11,6 +11,7 @@ const envSchema = z.object({
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(1),
   SUPABASE_PRODUCT_BUCKET: z.string().min(1).default("product-images"),
   SUPABASE_CUSTOM_BUCKET: z.string().min(1).default("custom-references"),
+  SUPABASE_AVATAR_BUCKET: z.string().min(1).default("avatars"),
   RESERVATION_EXPIRY_MINUTES: z.coerce.number().int().positive().default(30),
 });
 

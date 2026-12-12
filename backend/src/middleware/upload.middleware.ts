@@ -91,3 +91,8 @@ export const uploadProductImageMiddleware: RequestHandler = (req, res, next) => 
     next(err);
   });
 };
+
+export const uploadAvatarImage = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 2 * 1024 * 1024, files: 1 }, // 2 MB
+}).single("avatar");

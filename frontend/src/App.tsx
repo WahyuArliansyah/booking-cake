@@ -33,6 +33,8 @@ import CategoriesPage from "./pages/owner/CategoriesPage";
 import OwnerDashboardPage from "./pages/owner/DashboardPage";
 import ProductionCapacityPage from "./pages/owner/ProductionCapacityPage";
 import ProductsPage from "./pages/owner/ProductsPage";
+import StaffOrdersPage from "./pages/cashier/StaffOrdersPage";
+import StaffPaymentsPage from "./pages/cashier/StaffPaymentsPage";
 import RegisterPage from "./pages/RegisterPage";
 import GuestRoute from "./routes/GuestRoute";
 import ProtectedRoute from "./routes/ProtectedRoute";
@@ -104,6 +106,8 @@ export default function App() {
               <Route path="/cashier" element={<CashierLayout />}>
                 <Route index element={<Navigate to="dashboard" replace />} />
                 <Route path="dashboard" element={<CashierDashboardPage />} />
+                <Route path="orders" element={<StaffOrdersPage panelMode="cashier" />} />
+                <Route path="payments" element={<StaffPaymentsPage panelMode="cashier" />} />
                 <Route path="*" element={<CashierDashboardPage />} />
               </Route>
             </Route>
@@ -118,6 +122,8 @@ export default function App() {
                 <Route path="categories" element={<CategoriesPage />} />
                 <Route path="products" element={<ProductsPage />} />
                 <Route path="capacity" element={<ProductionCapacityPage />} />
+                <Route path="orders" element={<StaffOrdersPage panelMode="owner" />} />
+                <Route path="payments" element={<StaffPaymentsPage panelMode="owner" />} />
                 <Route path="*" element={<OwnerDashboardPage />} />
               </Route>
             </Route>

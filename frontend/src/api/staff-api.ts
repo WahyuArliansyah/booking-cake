@@ -8,6 +8,8 @@ import apiClient from "./api-client";
 import type { ApiResponse } from "../types/auth";
 import type {
     ConfirmCashResult,
+    CorrectPaymentPayload,
+    CorrectPaymentResult,
     ManageOrdersFilters,
     ManageOrdersResult,
     ManagePaymentsFilters,
@@ -17,6 +19,7 @@ import type {
     StaffOrder,
     UpdateOrderStatusPayload,
 } from "../types/staff";
+import type { InitiatePaymentResult } from "../types/payment";
 
 /**
  * Membuang nilai kosong ("" / undefined) dari filter sebelum dikirim.
@@ -77,4 +80,21 @@ export const listManagePaymentsApi = (filters: ManagePaymentsFilters = {}) =>
 export const confirmCashPaymentApi = (paymentId: string) =>
     apiClient.post<ApiResponse<ConfirmCashResult>>(
         `/payments/${paymentId}/confirm-cash`
+    );
+
+/** POST /payments/final (tunai oleh Cashier/Owner) — Catat pelunasan tunai langsung di kasir. */
+export const collectFinalCashPaymentApi = (orderId: string) =>
+    apiClient.post<ApiResponse<InitiatePaymentResult>>("/payments/final", {
+        order_id: orderId,
+        payment_method: "cash",
+    });
+
+/** POST /payments/:paymentId/correct — Koreksi kesalahan konfirmasi pembayaran (khusus Owner). */
+export const correctPaymentStatusApi = (
+    paymentId: string,
+    payload: CorrectPaymentPayload
+) =>
+    apiClient.post<ApiResponse<CorrectPaymentResult>>(
+        `/payments/${paymentId}/correct`,
+        payload
     );
