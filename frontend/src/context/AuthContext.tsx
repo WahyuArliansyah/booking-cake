@@ -76,6 +76,8 @@ interface AuthContextType {
 
   /** Fungsi untuk logout. Menghapus semua data auth. */
   logout: () => Promise<void>;
+
+  updateUser: (user: User) => void;
 }
 
 // ----- MEMBUAT CONTEXT -----
@@ -285,6 +287,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     login,
     register,
     logout,
+    updateUser: setUser,
   };
 
   return (

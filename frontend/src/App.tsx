@@ -39,6 +39,7 @@ import RegisterPage from "./pages/RegisterPage";
 import GuestRoute from "./routes/GuestRoute";
 import ProtectedRoute from "./routes/ProtectedRoute";
 import RoleRoute from "./routes/RoleRoute";
+import ProfilePage from "./pages/customer/ProfilePage";
 
 /**
  * Placeholder sementara untuk rute Auth (/login, /register, /forgot-password)
@@ -96,6 +97,7 @@ export default function App() {
                 <Route path="/orders" element={<OrdersPage />} />
                 <Route path="/orders/:id" element={<OrderDetailPage />} />
                 <Route path="/orders/:id/payment" element={<PaymentPage />} />
+                <Route path="/profile" element={<ProfilePage />} />
               </Route>
             </Route>
           </Route>

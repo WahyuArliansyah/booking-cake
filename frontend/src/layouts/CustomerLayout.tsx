@@ -19,6 +19,7 @@ import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import logoImg from "../assets/logo.png";
 import LogoutButton from "../components/LogoutButton";
 import { useAuth } from "../context/AuthContext";
+import UserAvatar from "../components/UserAvatar";
 
 const customerNavItems = [
   { to: "/", label: "Beranda", icon: "M3 11l9-8 9 8M5 10v10h14V10" },
@@ -101,6 +102,17 @@ export default function CustomerLayout() {
                     Dashboard Cashier
                   </Link>
                 )}
+                <NavLink
+                  to="/profile"
+                  aria-label="Profil saya"
+                  className={({ isActive }) =>
+                    `flex min-h-10 items-center gap-2.5 rounded-full border py-1 pl-1 pr-3.5 text-sm font-medium transition-colors ${isActive ? "border-mocha bg-beige/60" : "border-beige hover:bg-beige/50"
+                    }`
+                  }
+                >
+                  <UserAvatar name={user.full_name} url={user.avatar_url} className="h-8 w-8 text-xs" />
+                  <span className="max-w-[140px] truncate">{user.full_name}</span>
+                </NavLink>
                 <LogoutButton />
               </>
             ) : (
@@ -125,7 +137,9 @@ export default function CustomerLayout() {
           {/* Aksi Pengguna (Mobile) */}
           <div className="md:hidden">
             {isAuthenticated && user ? (
-              <LogoutButton />
+              <div className="flex items-center gap-2">
+                <LogoutButton />
+              </div>
             ) : (
               <Link
                 to="/login"
@@ -156,10 +170,11 @@ export default function CustomerLayout() {
 
       {/* Footer */}
       {!isProductDetail && (
-        <footer className="border-t border-beige bg-mocaha/70 pt-5 pb-28 text-center text-xs text-warm-gray md:pb-5">
+        <footer className="border-t border-beige bg-white/70 pt-5 pb-28 text-center text-xs text-warm-gray md:pb-5">
           <p>Booking Cake &middot; Modern Luxury Patisserie</p>
         </footer>
       )}
+
       {/* Navigasi Bawah Mengambang (Mobile) */}
       {!isProductDetail && (
         <nav
@@ -198,6 +213,31 @@ export default function CustomerLayout() {
                 </NavLink>
               </li>
             ))}
+            <li>
+              <NavLink
+                to={isAuthenticated && user ? "/profile" : "/login"}
+                aria-label={isAuthenticated && user ? "Profil saya" : "Masuk"}
+                className={({ isActive }) =>
+                  `flex h-11 w-12 items-center justify-center rounded-2xl transition duration-500 ease-out [-webkit-tap-highlight-color:transparent] active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100 ${isActive
+                    ? "bg-mocha text-ivory"
+                    : "text-warm-gray-dark hover:bg-beige/60 hover:text-mocha"
+                  }`
+                }
+              >
+                {isAuthenticated && user ? (
+                  <UserAvatar
+                    name={user.full_name}
+                    url={user.avatar_url}
+                    className="h-7 w-7 text-[11px]"
+                  />
+                ) : (
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6" aria-hidden="true">
+                    <circle cx="12" cy="8.5" r="3.5" />
+                    <path d="M5.5 19.5a6.5 6.5 0 0 1 13 0" />
+                  </svg>
+                )}
+              </NavLink>
+            </li>
           </ul>
         </nav>
       )}
