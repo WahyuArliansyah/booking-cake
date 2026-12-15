@@ -71,6 +71,10 @@ export const CUSTOM_APPROVAL_META: Record<
     label: "Penawaran Disetujui Owner",
     badgeClass: "border-success/40 bg-success/10 text-success",
   },
+  revision: {
+    label: "Perlu Revisi Customer",
+    badgeClass: "border-warning/40 bg-warning/10 text-warning",
+  },
   rejected: {
     label: "Pengajuan Ditolak",
     badgeClass: "border-error/40 bg-error/10 text-error",

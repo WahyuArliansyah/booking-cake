@@ -228,8 +228,18 @@ export default function OrdersPage() {
             const statusMeta = ORDER_STATUS_META[order.order_status];
             const items = order.order_items ?? [];
             const pendingApproval = getPendingCustomerApproval(order);
+            const orderPayments = order.payments ?? [];
+            const dpPaid = orderPayments.some(
+              (p) => p.payment_type === "dp" && p.payment_status === "paid"
+            );
+            const pendingCashDp = orderPayments.some(
+              (p) =>
+                p.payment_type === "dp" &&
+                p.payment_method === "cash" &&
+                p.payment_status === "pending"
+            );
             const countdown =
-              order.order_status === "pending_payment"
+              order.order_status === "pending_payment" && !dpPaid
                 ? getRemainingReservationText(order.reservation_expires_at, nowMs)
                 : null;
             const totalQty = items.reduce((sum, i) => sum + i.quantity, 0);
@@ -276,6 +286,15 @@ export default function OrdersPage() {
                     </strong>{" "}
                     Owner telah menyetujui pengajuan Custom Cake Anda. Buka detail pesanan untuk
                     menyetujui penawaran dan lanjut ke pembayaran DP 50%.
+                  </div>
+                )}
+
+                {/* Sorotan khusus jika customer memilih Tunai DP dan menunggu konfirmasi kasir */}
+                {order.order_status === "pending_payment" && pendingCashDp && !dpPaid && (
+                  <div className="mt-4 rounded-xl border border-info/40 bg-info/[0.08] px-4 py-3 text-xs text-espresso">
+                    <strong className="text-info">Menunggu Konfirmasi Tunai di Kasir:</strong>{" "}
+                    Anda memilih metode Tunai di Toko. Status akan berubah setelah Cashier
+                    mengonfirmasi penerimaan uang tunai Anda.
                   </div>
                 )}
 
@@ -328,12 +347,13 @@ export default function OrdersPage() {
 
                     <div className="flex flex-wrap items-center gap-2">
                       {order.order_status === "pending_payment" &&
+                        !dpPaid &&
                         Number(order.dp_amount) > 0 && (
                           <Link
                             to={`/orders/${order.id}/payment`}
                             className="inline-flex min-h-11 items-center rounded-xl bg-mocha px-4 py-2 text-xs font-semibold text-ivory transition-colors hover:bg-mocha-dark"
                           >
-                            Bayar DP
+                            {pendingCashDp ? "Lihat / Ubah Bayar" : "Bayar DP"}
                           </Link>
                         )}
                       <Link

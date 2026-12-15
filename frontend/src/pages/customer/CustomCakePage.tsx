@@ -262,9 +262,9 @@ export default function CustomCakePage() {
           Formulir Spesifikasi Custom Cake
         </h2>
 
-        <div className="space-y-6 lg:col-span-2">
+        <div className="min-w-0 space-y-6 lg:col-span-2">
           {/* Detail Desain, Rasa & Ukuran */}
-          <section className="rounded-2xl border border-beige bg-white p-5 shadow-xs sm:p-6">
+          <section className="min-w-0 rounded-2xl border border-beige bg-white p-5 shadow-xs sm:p-6">
             <h3 className="text-lg font-bold text-espresso">
               1. Spesifikasi Desain &amp; Rasa
             </h3>
@@ -384,7 +384,7 @@ export default function CustomCakePage() {
               </div>
 
               {/* Upload Referensi Gambar */}
-              <div>
+              <div className="min-w-0">
                 <label
                   htmlFor="custom-ref-image"
                   className="mb-1.5 block text-xs font-semibold text-espresso"
@@ -402,7 +402,7 @@ export default function CustomCakePage() {
                   accept="image/jpeg,image/png,image/webp"
                   aria-describedby="ref-hint"
                   onChange={handleFileChange}
-                  className="block w-full cursor-pointer rounded-xl border border-dashed border-gold bg-ivory/40 p-3 text-xs text-espresso file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-mocha file:px-3.5 file:py-2 file:text-xs file:font-semibold file:text-ivory hover:file:bg-mocha-dark"
+                  className="block w-full min-w-0 max-w-full overflow-hidden text-ellipsis cursor-pointer rounded-xl border border-dashed border-gold bg-ivory/40 p-3 text-xs text-espresso file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-mocha file:px-3.5 file:py-2 file:text-xs file:font-semibold file:text-ivory hover:file:bg-mocha-dark"
                 />
 
                 {fileError && (
@@ -419,7 +419,7 @@ export default function CustomCakePage() {
                       className="h-24 w-24 shrink-0 rounded-lg border border-beige object-cover"
                     />
                     <div className="min-w-0 flex-1 text-xs">
-                      <p className="truncate font-semibold text-espresso">
+                      <p className="break-all font-semibold text-espresso">
                         {referenceFile?.name}
                       </p>
                       <p className="mt-0.5 text-warm-gray-dark">

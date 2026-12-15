@@ -3,16 +3,18 @@
 // Sesuai PRD §6.3, §7, §8, & §10.1
 // =============================================================
 
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { toApiError } from "../../api/api-client";
 import {
   acceptCustomQuotationApi,
   cancelMyOrderApi,
   getOrderDetailApi,
+  reviseCustomCakeOrderApi,
+  uploadCustomReferenceApi,
 } from "../../api/order-api";
 import { AlertIcon, ArrowLeftIcon, CheckCircleIcon } from "../../components/Icons";
-import type { Order } from "../../types/order";
+import type { CustomRequest, Order } from "../../types/order";
 import {
   CUSTOM_APPROVAL_META,
   extractCustomRequest,
@@ -38,6 +40,7 @@ export default function OrderDetailPage() {
 
   const cancelDialogRef = useRef<HTMLDialogElement>(null);
   const acceptDialogRef = useRef<HTMLDialogElement>(null);
+  const reviseDialogRef = useRef<HTMLDialogElement>(null);
 
   const [order, setOrder] = useState<Order | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -60,6 +63,17 @@ export default function OrderDetailPage() {
 
   const [acceptTargetId, setAcceptTargetId] = useState<string | null>(null);
   const [isAccepting, setIsAccepting] = useState(false);
+
+  const [reviseTargetId, setReviseTargetId] = useState<string | null>(null);
+  const [reviseDesign, setReviseDesign] = useState("");
+  const [reviseFlavor, setReviseFlavor] = useState("");
+  const [reviseSize, setReviseSize] = useState("");
+  const [reviseQty, setReviseQty] = useState(1);
+  const [reviseExistingImg, setReviseExistingImg] = useState<string | null>(null);
+  const [reviseFile, setReviseFile] = useState<File | null>(null);
+  const [reviseNotes, setReviseNotes] = useState("");
+  const [reviseError, setReviseError] = useState<string | null>(null);
+  const [isRevising, setIsRevising] = useState(false);
 
   const fetchOrder = useCallback(async () => {
     if (!id) return;
@@ -176,6 +190,91 @@ export default function OrderDetailPage() {
     }
   };
 
+  const openReviseDialog = (customReq: CustomRequest, currentQty: number) => {
+    setReviseTargetId(customReq.id);
+    setReviseDesign(customReq.design_description);
+    setReviseFlavor(customReq.flavor_request);
+    setReviseSize(customReq.size_request);
+    setReviseQty(currentQty);
+    setReviseExistingImg(customReq.reference_image_url);
+    setReviseFile(null);
+    setReviseNotes(order?.notes ?? "");
+    setReviseError(null);
+    reviseDialogRef.current?.showModal();
+  };
+
+  const closeReviseDialog = () => {
+    if (isRevising) return;
+    reviseDialogRef.current?.close();
+    setReviseTargetId(null);
+  };
+
+  const handleReviseFileChange = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0] ?? null;
+    setReviseError(null);
+    if (!file) {
+      setReviseFile(null);
+      return;
+    }
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      setReviseError("Format gambar referensi harus JPG, PNG, atau WebP.");
+      e.target.value = "";
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      setReviseError("Ukuran gambar referensi maksimal 2 MB.");
+      e.target.value = "";
+      return;
+    }
+    setReviseFile(file);
+  };
+
+  const handleSubmitRevision = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!reviseTargetId || isRevising) return;
+
+    if (reviseDesign.trim().length < 10) {
+      setReviseError("Deskripsi desain minimal 10 karakter.");
+      return;
+    }
+    if (reviseFlavor.trim().length < 2 || !reviseSize.trim()) {
+      setReviseError("Permintaan rasa dan ukuran wajib diisi.");
+      return;
+    }
+
+    setIsRevising(true);
+    setReviseError(null);
+
+    try {
+      let nextImageUrl = reviseExistingImg;
+      if (reviseFile) {
+        const uploadRes = await uploadCustomReferenceApi(reviseFile);
+        nextImageUrl = uploadRes.data.data?.url ?? nextImageUrl;
+      }
+
+      const { data } = await reviseCustomCakeOrderApi(reviseTargetId, {
+        design_description: reviseDesign.trim(),
+        flavor_request: reviseFlavor.trim(),
+        size_request: reviseSize.trim(),
+        quantity: reviseQty,
+        reference_image_url: nextImageUrl,
+        notes: reviseNotes.trim() || undefined,
+      });
+
+      if (data.data) setOrder(data.data);
+      else await fetchOrder();
+      reviseDialogRef.current?.close();
+      setReviseTargetId(null);
+      setActionBanner(
+        "Revisi Custom Cake berhasil dikirim ulang untuk ditinjau oleh Owner."
+      );
+    } catch (err) {
+      setReviseError(toApiError(err).message);
+    } finally {
+      setIsRevising(false);
+    }
+  };
+
   if (isLoading) {
     return (
       <div className="space-y-6" role="status" aria-label="Memuat detail pesanan">
@@ -209,26 +308,32 @@ export default function OrderDetailPage() {
   }
 
   const statusMeta = ORDER_STATUS_META[order.order_status];
-  const countdown =
-    order.order_status === "pending_payment"
-      ? getRemainingReservationText(order.reservation_expires_at, nowMs)
-      : null;
-  const isCancellable =
-    order.order_status === "pending_payment" ||
-    order.order_status === "pending_confirmation";
   const items = order.order_items ?? [];
   const payments = order.payments ?? [];
   const dpPaid = payments.some(
     (p) => p.payment_type === "dp" && p.payment_status === "paid"
   );
+  const pendingCashDp = payments.some(
+    (p) =>
+      p.payment_type === "dp" &&
+      p.payment_method === "cash" &&
+      p.payment_status === "pending"
+  );
   const finalPaid = payments.some(
     (p) => p.payment_type === "final" && p.payment_status === "paid"
   );
+  const countdown =
+    order.order_status === "pending_payment" && !dpPaid
+      ? getRemainingReservationText(order.reservation_expires_at, nowMs)
+      : null;
   const canPayRemaining =
     ["confirmed", "in_progress", "ready_for_pickup"].includes(order.order_status) &&
     dpPaid &&
     !finalPaid &&
     Number(order.remaining_amount) > 0;
+  const isCancellable =
+    order.order_status === "pending_payment" ||
+    order.order_status === "pending_confirmation";
 
   return (
     <div className="space-y-6">
@@ -430,6 +535,27 @@ export default function OrderDetailPage() {
                           </div>
                         )}
 
+                        {/* Permintaan Revisi dari Owner */}
+                        {customReq.approval_status === "revision" &&
+                          order.order_status === "pending_confirmation" && (
+                            <div className="rounded-xl border border-warning/50 bg-warning/[0.08] p-4">
+                              <p className="text-xs font-semibold text-warning">
+                                Owner Meminta Revisi Detail Custom Cake
+                              </p>
+                              <p className="mt-1 text-xs leading-relaxed text-espresso">
+                                Periksa catatan revisi dari Owner pada Riwayat Status di
+                                bawah, lalu perbarui spesifikasi Anda untuk ditinjau ulang.
+                              </p>
+                              <button
+                                type="button"
+                                onClick={() => openReviseDialog(customReq, item.quantity)}
+                                className="mt-3 min-h-11 cursor-pointer rounded-xl bg-mocha px-4 py-2 text-xs font-semibold text-ivory hover:bg-mocha-dark"
+                              >
+                                Perbarui &amp; Kirim Revisi
+                              </button>
+                            </div>
+                          )}
+
                         {/* Penawaran Harga Owner */}
                         {customReq.approval_status === "approved" &&
                           customReq.proposed_price !== null && (
@@ -545,18 +671,26 @@ export default function OrderDetailPage() {
               </p>
             )}
 
-            {order.order_status === "pending_payment" && Number(order.dp_amount) > 0 && (
+            {order.order_status === "pending_payment" && !dpPaid && Number(order.dp_amount) > 0 && (
               <div className="mt-4 space-y-3 rounded-xl border border-gold/60 bg-ivory p-4 text-xs leading-relaxed text-espresso">
-                <p>
-                  Silakan selesaikan pembayaran{" "}
-                  <strong>DP 50% ({formatRupiah(Number(order.dp_amount))})</strong>{" "}
-                  sebelum batas reservasi berakhir.
-                </p>
+                {pendingCashDp ? (
+                  <p>
+                    Anda memilih <strong>Tunai di Toko</strong> untuk DP 50% (
+                    {formatRupiah(Number(order.dp_amount))}). Silakan bayar di kasir agar
+                    Cashier mengonfirmasi pesanan Anda (atau ganti ke metode Bank/VA).
+                  </p>
+                ) : (
+                  <p>
+                    Silakan selesaikan pembayaran{" "}
+                    <strong>DP 50% ({formatRupiah(Number(order.dp_amount))})</strong>{" "}
+                    sebelum batas reservasi berakhir.
+                  </p>
+                )}
                 <Link
                   to={`/orders/${order.id}/payment`}
                   className="flex min-h-11 w-full items-center justify-center rounded-xl bg-mocha px-4 py-2.5 text-xs font-semibold text-ivory transition-colors hover:bg-mocha-dark"
                 >
-                  Bayar DP 50% Sekarang
+                  {pendingCashDp ? "Lihat / Ganti Metode Pembayaran" : "Bayar DP 50% Sekarang"}
                 </Link>
               </div>
             )}
@@ -717,6 +851,168 @@ export default function OrderDetailPage() {
             {isAccepting ? "Memproses..." : "Setujui & Lanjut ke DP"}
           </button>
         </div>
+      </dialog>
+
+      {/* Modal Revisi Custom Cake Customer */}
+      <dialog
+        ref={reviseDialogRef}
+        aria-labelledby="revise-custom-title"
+        onCancel={(e) => {
+          if (isRevising) e.preventDefault();
+          else closeReviseDialog();
+        }}
+        className="m-auto max-h-[90dvh] w-[min(94vw,34rem)] overflow-y-auto rounded-2xl border border-beige bg-white p-6 text-espresso shadow-xl"
+      >
+        <h2 id="revise-custom-title" className="font-serif text-xl font-semibold">
+          Revisi Pengajuan Custom Cake
+        </h2>
+        <p className="mt-1 text-xs text-warm-gray-dark">
+          Perbarui spesifikasi kue sesuai catatan dari Owner, lalu kirim ulang untuk ditinjau.
+        </p>
+
+        <form onSubmit={handleSubmitRevision} className="mt-4 space-y-4">
+          {reviseError && (
+            <div
+              role="alert"
+              className="flex items-start gap-2 rounded-xl border border-error/40 bg-error/[0.08] px-3.5 py-2.5 text-xs text-espresso"
+            >
+              <AlertIcon className="mt-0.5 h-4 w-4 shrink-0 text-error" />
+              <span>{reviseError}</span>
+            </div>
+          )}
+
+          <div>
+            <label
+              htmlFor="revise-design"
+              className="mb-1 block text-xs font-semibold text-espresso"
+            >
+              Deskripsi Desain <span className="text-error">*</span>
+            </label>
+            <textarea
+              id="revise-design"
+              rows={4}
+              required
+              minLength={10}
+              maxLength={2000}
+              value={reviseDesign}
+              onChange={(e) => setReviseDesign(e.target.value)}
+              className="w-full rounded-xl border border-beige bg-ivory/40 p-3 text-sm text-espresso"
+            />
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label
+                htmlFor="revise-flavor"
+                className="mb-1 block text-xs font-semibold text-espresso"
+              >
+                Permintaan Rasa <span className="text-error">*</span>
+              </label>
+              <input
+                id="revise-flavor"
+                type="text"
+                required
+                minLength={2}
+                maxLength={100}
+                value={reviseFlavor}
+                onChange={(e) => setReviseFlavor(e.target.value)}
+                className="min-h-11 w-full rounded-xl border border-beige bg-ivory/40 px-3 text-sm text-espresso"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="revise-size"
+                className="mb-1 block text-xs font-semibold text-espresso"
+              >
+                Ukuran / Tingkat <span className="text-error">*</span>
+              </label>
+              <input
+                id="revise-size"
+                type="text"
+                required
+                maxLength={80}
+                value={reviseSize}
+                onChange={(e) => setReviseSize(e.target.value)}
+                className="min-h-11 w-full rounded-xl border border-beige bg-ivory/40 px-3 text-sm text-espresso"
+              />
+            </div>
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label
+                htmlFor="revise-qty"
+                className="mb-1 block text-xs font-semibold text-espresso"
+              >
+                Jumlah Kue
+              </label>
+              <input
+                id="revise-qty"
+                type="text"
+                inputMode="numeric"
+                pattern="[0-9]*"
+                value={reviseQty}
+                onChange={(e) => {
+                  const digits = e.target.value.replace(/\D/g, "");
+                  setReviseQty(digits ? Math.max(1, Number(digits)) : 1);
+                }}
+                className="min-h-11 w-full rounded-xl border border-beige bg-ivory/40 px-3 text-sm text-espresso"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="revise-ref-img"
+                className="mb-1 block text-xs font-semibold text-espresso"
+              >
+                Ganti Gambar Referensi (Opsional)
+              </label>
+              <input
+                id="revise-ref-img"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                onChange={handleReviseFileChange}
+                className="block w-full min-w-0 max-w-full overflow-hidden text-ellipsis cursor-pointer rounded-xl border border-dashed border-gold bg-ivory/40 p-2 text-xs text-espresso"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label
+              htmlFor="revise-notes"
+              className="mb-1 block text-xs font-semibold text-espresso"
+            >
+              Catatan Tambahan (Opsional)
+            </label>
+            <textarea
+              id="revise-notes"
+              rows={2}
+              maxLength={500}
+              value={reviseNotes}
+              onChange={(e) => setReviseNotes(e.target.value)}
+              className="w-full rounded-xl border border-beige bg-ivory/40 p-3 text-sm text-espresso"
+            />
+          </div>
+
+          <div className="flex flex-wrap justify-end gap-2.5 pt-1">
+            <button
+              type="button"
+              disabled={isRevising}
+              onClick={closeReviseDialog}
+              className="min-h-11 cursor-pointer rounded-xl border border-beige px-4 py-2 text-xs font-semibold text-espresso hover:bg-ivory disabled:opacity-50"
+            >
+              Batal
+            </button>
+            <button
+              type="submit"
+              disabled={isRevising}
+              className="min-h-11 cursor-pointer rounded-xl bg-mocha px-4 py-2 text-xs font-semibold text-ivory hover:bg-mocha-dark disabled:opacity-50"
+            >
+              {isRevising ? "Mengirim Revisi..." : "Kirim Ulang ke Owner"}
+            </button>
+          </div>
+        </form>
       </dialog>
     </div>
   );

@@ -30,6 +30,7 @@ import PaymentPage from "./pages/customer/PaymentPage";
 import ProductDetailPage from "./pages/customer/ProductDetailPage";
 import LoginPage from "./pages/LoginPage";
 import CategoriesPage from "./pages/owner/CategoriesPage";
+import CustomCakesPage from "./pages/owner/CustomCakesPage";
 import OwnerDashboardPage from "./pages/owner/DashboardPage";
 import ProductionCapacityPage from "./pages/owner/ProductionCapacityPage";
 import ProductsPage from "./pages/owner/ProductsPage";
@@ -124,6 +125,7 @@ export default function App() {
                 <Route path="categories" element={<CategoriesPage />} />
                 <Route path="products" element={<ProductsPage />} />
                 <Route path="capacity" element={<ProductionCapacityPage />} />
+                <Route path="custom-cakes" element={<CustomCakesPage />} />
                 <Route path="orders" element={<StaffOrdersPage panelMode="owner" />} />
                 <Route path="payments" element={<StaffPaymentsPage panelMode="owner" />} />
                 <Route path="*" element={<OwnerDashboardPage />} />

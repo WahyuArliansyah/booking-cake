@@ -5,7 +5,13 @@
 // dan /orders/release-expired
 // =============================================================
 
-import type { Order, OrderStatus, OrderType } from "./order";
+import type {
+    CustomApprovalStatus,
+    CustomRequest,
+    Order,
+    OrderStatus,
+    OrderType,
+} from "./order";
 import type { OrderPaymentSummary, PaymentMethod } from "./payment";
 
 // ---------- Customer ----------
@@ -129,4 +135,65 @@ export interface CorrectPaymentResult {
 
 export interface ReleaseExpiredResult {
     released_count: number;
+}
+
+// ---------- Peninjauan Custom Cake (Owner) ----------
+
+export type CustomCountsByStatus = Record<CustomApprovalStatus, number>;
+
+export interface ManagedCustomOrderSummary {
+    id: string;
+    order_number: string;
+    customer_id: string;
+    production_slot_id: string | null;
+    pickup_date: string;
+    pickup_time: string;
+    notes: string | null;
+    total_amount: number;
+    dp_amount: number;
+    order_status: OrderStatus;
+    created_at: string;
+    customer: CustomerProfileSummary | null;
+}
+
+export interface ManagedCustomSlotSummary {
+    id: string;
+    slot_date: string;
+    start_time: string;
+    end_time: string;
+    capacity: number;
+    reserved_capacity: number;
+    remaining_capacity: number;
+    is_available: boolean;
+}
+
+export interface ManagedCustomRequest extends CustomRequest {
+    order_item: {
+        id: string;
+        order_id: string;
+        quantity: number;
+        unit_price: number;
+        subtotal: number;
+        item_notes: string | null;
+    } | null;
+    order: ManagedCustomOrderSummary | null;
+    production_slot: ManagedCustomSlotSummary | null;
+}
+
+export interface ManageCustomCakesFilters {
+    approval_status?: CustomApprovalStatus;
+    search?: string;
+}
+
+export interface ManageCustomCakesResult {
+    requests: ManagedCustomRequest[];
+    counts_by_status: CustomCountsByStatus;
+}
+
+export interface ReviewCustomCakePayload {
+    decision: "approved" | "rejected" | "revision";
+    proposed_price?: number;
+    estimated_completion_at?: string | null;
+    production_slot_id?: string | null;
+    notes?: string;
 }

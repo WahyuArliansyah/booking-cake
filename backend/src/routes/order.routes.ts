@@ -1,5 +1,10 @@
 import { Router } from "express";
 import {
+  listManageCustomCakes,
+  reviewCustomCake,
+  reviseCustomCakeOrder,
+} from "../controllers/customCakeOwner.controller";
+import {
   acceptCustomQuotation,
   cancelMyOrder,
   createCustomCakeOrder,
@@ -15,7 +20,7 @@ import {
   updateOrderStatus,
 } from "../controllers/orderStaff.controller";
 import { authenticate } from "../middleware/auth.middleware";
-import { customerOnly, staffOnly } from "../middleware/role.middleware";
+import { customerOnly, ownerOnly, staffOnly } from "../middleware/role.middleware";
 import { uploadProductImageMiddleware } from "../middleware/upload.middleware";
 
 const router = Router();
@@ -31,6 +36,12 @@ router.post(
   uploadCustomReference
 );
 router.post("/custom", authenticate, customerOnly, createCustomCakeOrder);
+router.patch(
+  "/custom/:customRequestId/revise",
+  authenticate,
+  customerOnly,
+  reviseCustomCakeOrder
+);
 router.post(
   "/custom/:customRequestId/accept",
   authenticate,
@@ -38,6 +49,15 @@ router.post(
   acceptCustomQuotation
 );
 router.post("/:id/cancel", authenticate, customerOnly, cancelMyOrder);
+
+// Khusus Owner: daftar & peninjauan Custom Cake (PRD §4.3 & §6.3)
+router.get("/custom/manage", authenticate, ownerOnly, listManageCustomCakes);
+router.post(
+  "/custom/:customRequestId/review",
+  authenticate,
+  ownerOnly,
+  reviewCustomCake
+);
 
 // Khusus Staff (Cashier & Owner): ringkasan, daftar pesanan masuk, update status & lepas kedaluwarsa
 router.get("/manage/summary", authenticate, staffOnly, getOperationalSummary);

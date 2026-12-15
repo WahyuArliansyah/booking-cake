@@ -10,15 +10,19 @@ import type {
     ConfirmCashResult,
     CorrectPaymentPayload,
     CorrectPaymentResult,
+    ManageCustomCakesFilters,
+    ManageCustomCakesResult,
     ManageOrdersFilters,
     ManageOrdersResult,
     ManagePaymentsFilters,
     ManagedPayment,
     OperationalSummary,
     ReleaseExpiredResult,
+    ReviewCustomCakePayload,
     StaffOrder,
     UpdateOrderStatusPayload,
 } from "../types/staff";
+import type { CustomRequest } from "../types/order";
 import type { InitiatePaymentResult } from "../types/payment";
 
 /**
@@ -96,5 +100,25 @@ export const correctPaymentStatusApi = (
 ) =>
     apiClient.post<ApiResponse<CorrectPaymentResult>>(
         `/payments/${paymentId}/correct`,
+        payload
+    );
+
+// ---------- Peninjauan Custom Cake (Khusus Owner) ----------
+
+/** GET /orders/custom/manage — Daftar seluruh pengajuan Custom Cake + filter. */
+export const listManageCustomCakesApi = (
+    filters: ManageCustomCakesFilters = {}
+) =>
+    apiClient.get<ApiResponse<ManageCustomCakesResult>>("/orders/custom/manage", {
+        params: cleanParams(filters),
+    });
+
+/** POST /orders/custom/:customRequestId/review — Owner setujui/revisi/tolak Custom Cake. */
+export const reviewCustomCakeApi = (
+    customRequestId: string,
+    payload: ReviewCustomCakePayload
+) =>
+    apiClient.post<ApiResponse<CustomRequest>>(
+        `/orders/custom/${customRequestId}/review`,
         payload
     );

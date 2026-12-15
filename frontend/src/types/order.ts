@@ -22,7 +22,7 @@ export type PaymentStatus =
   | "refunded"
   | "partially_refunded";
 
-export type CustomApprovalStatus = "pending" | "approved" | "rejected";
+export type CustomApprovalStatus = "pending" | "approved" | "rejected" | "revision";
 
 export interface VariantSnapshot {
   variant_name?: string;
@@ -132,6 +132,15 @@ export interface CreateCustomCakePayload {
   production_slot_id?: string;
   pickup_date?: string;
   pickup_time?: string;
+  notes?: string;
+}
+
+export interface ReviseCustomCakePayload {
+  design_description: string;
+  flavor_request: string;
+  size_request: string;
+  quantity: number;
+  reference_image_url?: string | null;
   notes?: string;
 }
 

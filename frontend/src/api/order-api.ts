@@ -9,6 +9,7 @@ import type {
   CreateStandardOrderPayload,
   CustomReferenceUploadResult,
   Order,
+  ReviseCustomCakePayload,
 } from "../types/order";
 
 /** POST /orders — Buat pesanan Ready Stock dan/atau Pre-order (Customer). */
@@ -30,6 +31,16 @@ export const uploadCustomReferenceApi = (file: File) => {
 /** POST /orders/custom — Ajukan Custom Cake (Customer). */
 export const createCustomCakeOrderApi = (payload: CreateCustomCakePayload) =>
   apiClient.post<ApiResponse<Order>>("/orders/custom", payload);
+
+/** PATCH /orders/custom/:customRequestId/revise — Kirim revisi desain Custom Cake (Customer). */
+export const reviseCustomCakeOrderApi = (
+  customRequestId: string,
+  payload: ReviseCustomCakePayload
+) =>
+  apiClient.patch<ApiResponse<Order>>(
+    `/orders/custom/${customRequestId}/revise`,
+    payload
+  );
 
 /** POST /orders/custom/:customRequestId/accept — Setujui penawaran harga Owner (Customer). */
 export const acceptCustomQuotationApi = (customRequestId: string) =>

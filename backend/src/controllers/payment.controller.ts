@@ -211,6 +211,29 @@ export const getOrderPaymentSummary = asyncHandler(async (req, res) => {
     payments,
   });
 
+  // Self-heal jika pembayaran DP sudah berstatus paid namun status order masih tertinggal di pending_payment
+  let resolvedOrderStatus = order.order_status;
+  let resolvedExpiresAt = order.reservation_expires_at;
+  if (summary.dp_paid && order.order_status === "pending_payment") {
+    const nowIso = new Date().toISOString();
+    const { data: syncedOrder } = await supabaseAdmin
+      .from("orders")
+      .update({
+        order_status: "pending_confirmation",
+        reservation_expires_at: null,
+        updated_at: nowIso,
+      })
+      .eq("id", order.id)
+      .eq("order_status", "pending_payment")
+      .select("order_status, reservation_expires_at")
+      .maybeSingle();
+
+    if (syncedOrder) {
+      resolvedOrderStatus = syncedOrder.order_status;
+      resolvedExpiresAt = syncedOrder.reservation_expires_at;
+    }
+  }
+
   const activePending = [...payments]
     .reverse()
     .find((p) => p.payment_status === "pending");
@@ -230,9 +253,11 @@ export const getOrderPaymentSummary = asyncHandler(async (req, res) => {
     data: {
       order_id: order.id,
       order_number: order.order_number,
-      order_status: order.order_status,
-      reservation_expires_at: order.reservation_expires_at,
-      is_reservation_expired: isReservationExpired(order),
+      order_status: resolvedOrderStatus,
+      reservation_expires_at: resolvedExpiresAt,
+      is_reservation_expired: resolvedExpiresAt
+        ? new Date(resolvedExpiresAt).getTime() <= Date.now()
+        : false,
       summary,
       active_pending_payment: activePending ?? null,
       instructions,
@@ -387,13 +412,40 @@ export const simulatePaymentResult = asyncHandler(async (req, res) => {
 
   // Idempotensi jika tombol simulasi berhasil ditekan berulang kali (PRD §15 No. 8)
   if (payment.payment_status === "paid" && outcome === "paid") {
+    let resolvedStatus = order.order_status;
+    if (payment.payment_type === "dp" && order.order_status === "pending_payment") {
+      const nowIso = new Date().toISOString();
+      const { data: syncedOrder } = await supabaseAdmin
+        .from("orders")
+        .update({
+          order_status: "pending_confirmation",
+          reservation_expires_at: null,
+          updated_at: nowIso,
+        })
+        .eq("id", order.id)
+        .eq("order_status", "pending_payment")
+        .select("order_status")
+        .maybeSingle();
+
+      if (syncedOrder) {
+        resolvedStatus = syncedOrder.order_status;
+        await recordOrderStatusHistory({
+          orderId: order.id,
+          oldStatus: "pending_payment",
+          newStatus: "pending_confirmation",
+          changedBy: customerId,
+          notes: `Sinkronisasi pembayaran DP 50% via ${payment.payment_method.toUpperCase()} (${payment.reference_number ?? "-"})`,
+        });
+      }
+    }
+
     const payments = await listPaymentsByOrder(order.id);
     return res.json({
       success: true,
       message: "Pembayaran simulasi ini sudah tercatat sebelumnya.",
       data: {
         payment,
-        order_status: order.order_status,
+        order_status: resolvedStatus,
         summary: summarizeOrderPayments({
           totalAmount: Number(order.total_amount),
           dpAmount: Number(order.dp_amount),
@@ -502,6 +554,10 @@ export const simulatePaymentResult = asyncHandler(async (req, res) => {
       .maybeSingle();
 
     if (ordErr || !updatedOrder) {
+      await supabaseAdmin
+        .from("payments")
+        .update({ payment_status: "pending", paid_at: null })
+        .eq("id", payment.id);
       throw new AppError(409, "Status pesanan berubah saat memproses pembayaran DP.");
     }
 
@@ -823,6 +879,10 @@ export const confirmCashPayment = asyncHandler(async (req, res) => {
       .maybeSingle();
 
     if (updOrdErr || !updatedOrder) {
+      await supabaseAdmin
+        .from("payments")
+        .update({ payment_status: "pending", verified_by: null, paid_at: null })
+        .eq("id", payment.id);
       throw new AppError(409, "Status pesanan berubah saat konfirmasi tunai DP.");
     }
 

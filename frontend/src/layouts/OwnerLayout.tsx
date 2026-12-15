@@ -19,7 +19,7 @@ const ownerNavItems: DashboardNavItem[] = [
   { to: "/owner/categories", label: "Manajemen Kategori" },
   { to: "/owner/products", label: "Manajemen Produk" },
   { to: "/owner/capacity", label: "Kapasitas Produksi" },
-  { to: "/owner/custom-cakes", label: "Custom Cake", badge: "Segera" },
+  { to: "/owner/custom-cakes", label: "Custom Cake" },
   { to: "/owner/orders", label: "Manajemen Pesanan" },
   { to: "/owner/payments", label: "Verifikasi Pembayaran" },
   { to: "/owner/cashiers", label: "Manajemen Cashier", badge: "Segera" },
