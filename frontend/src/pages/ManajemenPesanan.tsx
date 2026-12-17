@@ -4,22 +4,22 @@
 // =============================================================
 
 import { useCallback, useEffect, useState } from "react";
-import { toApiError } from "../../api/api-client";
+import { toApiError } from "../api/api-client";
 import {
   listManageOrdersApi,
   releaseExpiredOrdersApi,
-} from "../../api/staff-api";
-import { AlertIcon, CheckCircleIcon } from "../../components/Icons";
-import StaffOrderDetailDialog from "../../components/staff/StaffOrderDetailDialog";
-import type { OrderStatus, OrderType } from "../../types/order";
-import type { OrderCountsByStatus, StaffOrder } from "../../types/staff";
+} from "../api/staff-api";
+import { AlertIcon, CheckCircleIcon } from "../components/Icons";
+import StaffOrderDetailDialog from "../components/staff/StaffOrderDetailDialog";
+import type { OrderStatus, OrderType } from "../types/order";
+import type { OrderCountsByStatus, StaffOrder } from "../types/staff";
 import {
   formatJam,
   formatTanggal,
   ORDER_STATUS_META,
   ORDER_TYPE_LABEL,
-} from "../../utils/order-helpers";
-import { formatRupiah } from "../../utils/product-helpers";
+} from "../utils/order-helpers";
+import { formatRupiah } from "../utils/product-helpers";
 
 interface StaffOrdersPageProps {
   panelMode?: "cashier" | "owner";
@@ -135,7 +135,7 @@ export default function StaffOrdersPage({
       <header className="flex flex-col gap-4 rounded-2xl border border-beige bg-white p-6 shadow-xs sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.08em] text-mocha">
-            {panelMode === "owner" ? "Panel Owner · Operasional" : "Panel Cashier · Operasional"}
+            {panelMode === "owner" ? "Operasional" : "Operasional"}
           </p>
           <h1 className="mt-1.5 font-serif text-2xl font-medium tracking-tight text-espresso sm:text-3xl">
             Manajemen Pesanan
@@ -201,20 +201,18 @@ export default function StaffOrdersPage({
               role="tab"
               aria-selected={isSelected}
               onClick={() => setStatusFilter(tab.id)}
-              className={`inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-                isSelected
-                  ? "border-mocha bg-mocha text-ivory"
-                  : "border-beige bg-white text-espresso hover:border-gold hover:bg-ivory"
-              }`}
+              className={`inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${isSelected
+                ? "border-mocha bg-mocha text-ivory"
+                : "border-beige bg-white text-espresso hover:border-gold hover:bg-ivory"
+                }`}
             >
               <span>{tab.label}</span>
               {badgeCount !== null && (
                 <span
-                  className={`rounded-full px-1.5 py-0.5 text-[10px] ${
-                    isSelected
-                      ? "bg-white/20 text-ivory"
-                      : "bg-ivory text-mocha"
-                  }`}
+                  className={`rounded-full px-1.5 py-0.5 text-[10px] ${isSelected
+                    ? "bg-white/20 text-ivory"
+                    : "bg-ivory text-mocha"
+                    }`}
                 >
                   {badgeCount}
                 </span>

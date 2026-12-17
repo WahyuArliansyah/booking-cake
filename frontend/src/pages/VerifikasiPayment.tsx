@@ -4,27 +4,27 @@
 // =============================================================
 
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
-import { toApiError } from "../../api/api-client";
+import { toApiError } from "../api/api-client";
 import {
   confirmCashPaymentApi,
   correctPaymentStatusApi,
   getErrorStatus,
   listManagePaymentsApi,
-} from "../../api/staff-api";
-import { AlertIcon, CheckCircleIcon } from "../../components/Icons";
-import { useAuth } from "../../context/AuthContext";
-import type { PaymentMethod } from "../../types/payment";
+} from "../api/staff-api";
+import { AlertIcon, CheckCircleIcon } from "../components/Icons";
+import { useAuth } from "../context/AuthContext";
+import type { PaymentMethod } from "../types/payment";
 import type {
   ManagedPayment,
   PaymentRowStatus,
   PaymentRowType,
-} from "../../types/staff";
+} from "../types/staff";
 import {
   formatDateTime,
   ORDER_STATUS_META,
   PAYMENT_STATUS_LABEL,
-} from "../../utils/order-helpers";
-import { formatRupiah } from "../../utils/product-helpers";
+} from "../utils/order-helpers";
+import { formatRupiah } from "../utils/product-helpers";
 
 interface StaffPaymentsPageProps {
   panelMode?: "cashier" | "owner";
@@ -209,7 +209,7 @@ export default function StaffPaymentsPage({
     <section className="space-y-6">
       <header className="rounded-2xl border border-beige bg-white p-6 shadow-xs">
         <p className="text-xs font-semibold uppercase tracking-[0.08em] text-mocha">
-          {panelMode === "owner" ? "Panel Owner · Verifikasi & Audit" : "Panel Cashier · Verifikasi"}
+          {panelMode === "owner" ? "Verifikasi & Audit" : "Verifikasi"}
         </p>
         <h1 className="mt-1.5 font-serif text-2xl font-medium tracking-tight text-espresso sm:text-3xl">
           Verifikasi Pembayaran
@@ -256,11 +256,10 @@ export default function StaffPaymentsPage({
               role="tab"
               aria-selected={isSelected}
               onClick={() => setStatusFilter(tab.id)}
-              className={`min-h-10 cursor-pointer rounded-full border px-4 py-1.5 text-xs font-semibold transition-colors ${
-                isSelected
-                  ? "border-mocha bg-mocha text-ivory"
-                  : "border-beige bg-white text-espresso hover:border-gold hover:bg-ivory"
-              }`}
+              className={`min-h-10 cursor-pointer rounded-full border px-4 py-1.5 text-xs font-semibold transition-colors ${isSelected
+                ? "border-mocha bg-mocha text-ivory"
+                : "border-beige bg-white text-espresso hover:border-gold hover:bg-ivory"
+                }`}
             >
               {tab.label}
             </button>
@@ -415,15 +414,14 @@ export default function StaffPaymentsPage({
 
                       <td data-label="Status Bayar" className="px-4 py-4 text-xs">
                         <span
-                          className={`inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
-                            p.payment_status === "paid"
-                              ? "bg-success/15 text-success"
-                              : p.payment_status === "pending"
+                          className={`inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${p.payment_status === "paid"
+                            ? "bg-success/15 text-success"
+                            : p.payment_status === "pending"
                               ? "bg-warning/15 text-warning"
                               : p.payment_status === "failed"
-                              ? "bg-error/15 text-error"
-                              : "bg-beige text-warm-gray-dark"
-                          }`}
+                                ? "bg-error/15 text-error"
+                                : "bg-beige text-warm-gray-dark"
+                            }`}
                         >
                           {PAYMENT_STATUS_LABEL[p.payment_status]}
                         </span>

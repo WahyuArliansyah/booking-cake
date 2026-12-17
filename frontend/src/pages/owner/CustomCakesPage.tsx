@@ -85,9 +85,6 @@ export default function CustomCakesPage() {
   return (
     <section className="space-y-6">
       <header className="rounded-2xl border border-beige bg-white p-6 shadow-xs">
-        <p className="text-xs font-semibold uppercase tracking-[0.08em] text-mocha">
-          Panel Owner · Bespoke Patisserie
-        </p>
         <h1 className="mt-1.5 font-serif text-2xl font-medium tracking-tight text-espresso sm:text-3xl">
           Peninjauan Custom Cake
         </h1>
@@ -140,20 +137,18 @@ export default function CustomCakesPage() {
               role="tab"
               aria-selected={isSelected}
               onClick={() => setStatusFilter(tab.id)}
-              className={`inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-                isSelected
+              className={`inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${isSelected
                   ? "border-mocha bg-mocha text-ivory"
                   : "border-beige bg-white text-espresso hover:border-gold hover:bg-ivory"
-              }`}
+                }`}
             >
               <span>{tab.label}</span>
               {badgeCount !== null && (
                 <span
-                  className={`rounded-full px-1.5 py-0.5 text-[10px] ${
-                    isSelected
+                  className={`rounded-full px-1.5 py-0.5 text-[10px] ${isSelected
                       ? "bg-white/20 text-ivory"
                       : "bg-ivory text-mocha"
-                  }`}
+                    }`}
                 >
                   {badgeCount}
                 </span>
@@ -311,11 +306,10 @@ export default function CustomCakesPage() {
                         <button
                           type="button"
                           onClick={() => setSelectedRequestId(req.id)}
-                          className={`min-h-10 cursor-pointer rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-                            canAction
+                          className={`min-h-10 cursor-pointer rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-colors ${canAction
                               ? "bg-mocha text-ivory hover:bg-mocha-dark"
                               : "border border-mocha text-mocha hover:bg-mocha hover:text-ivory"
-                          }`}
+                            }`}
                         >
                           {canAction ? "Tinjau" : "Detail"}
                         </button>

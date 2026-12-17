@@ -5,6 +5,7 @@ import { env } from "./config/env";
 import { errorHandler, notFound } from "./middleware/error.middleware";
 import { apiLimiter } from "./middleware/rateLimit.middleware";
 import authRoutes from "./routes/auth.routes";
+import cashierRoutes from "./routes/cashier.routes";
 import categoryRoutes from "./routes/category.routes";
 import orderRoutes from "./routes/order.routes";
 import paymentRoutes from "./routes/payment.routes";
@@ -30,7 +31,8 @@ app.use("/api/products", productRoutes);
 app.use("/api/production-slots", productionSlotRoutes);
 app.use("/api/orders", orderRoutes);
 app.use("/api/payments", paymentRoutes);
-// Modul berikutnya: /api/staff, /api/reports, ...
+app.use("/api/cashiers", cashierRoutes);
+// Modul berikutnya: /api/reports, /api/settings, ...
 
 app.use(notFound);
 app.use(errorHandler);

@@ -252,4 +252,33 @@ dialog::backdrop {
     color: var(--color-warm-gray-dark);
     flex-shrink: 0;
   }
+
+  @keyframes success-pop {
+    from {
+      transform: scale(0.5);
+      opacity: 0;
+    }
+
+    to {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+
+  @keyframes success-draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+}
+
+.success-circle {
+  transform-origin: center;
+  animation: success-pop 0.4s ease-out both;
+}
+
+.success-check {
+  stroke-dasharray: 40;
+  stroke-dashoffset: 40;
+  animation: success-draw 0.4s 0.3s ease-out forwards;
 }

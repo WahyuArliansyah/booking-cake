@@ -34,6 +34,11 @@ export const authenticate = asyncHandler(async (req, _res, next) => {
         throw new AppError(401, "Token tidak valid atau sudah kedaluwarsa.");
     }
 
+    const bannedUntil = (data.user as { banned_until?: string | null }).banned_until;
+    if (bannedUntil && Date.parse(bannedUntil) > Date.now()) {
+        throw new AppError(403, "Akun Anda sedang dinonaktifkan oleh Owner.");
+    }
+
     const { data: profile, error: profileError } = await supabaseAdmin
         .from("profiles")
         .select("id, email, full_name, role")

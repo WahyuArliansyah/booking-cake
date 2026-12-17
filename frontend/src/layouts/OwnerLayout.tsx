@@ -22,7 +22,7 @@ const ownerNavItems: DashboardNavItem[] = [
   { to: "/owner/custom-cakes", label: "Custom Cake" },
   { to: "/owner/orders", label: "Manajemen Pesanan" },
   { to: "/owner/payments", label: "Verifikasi Pembayaran" },
-  { to: "/owner/cashiers", label: "Manajemen Cashier", badge: "Segera" },
+  { to: "/owner/cashiers", label: "Manajemen Cashier" },
   { to: "/owner/reports", label: "Laporan Penjualan", badge: "Segera" },
   { to: "/owner/settings", label: "Pengaturan Toko", badge: "Segera" },
 ];

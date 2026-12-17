@@ -224,6 +224,9 @@ export const login = asyncHandler(async (req, res) => {
         if (error && /confirm/i.test(error.message)) {
             throw new AppError(403, "Email belum diverifikasi. Silakan cek inbox Anda.");
         }
+        if (error && /banned/i.test(error.message)) {
+            throw new AppError(403, "Akun Anda sedang dinonaktifkan oleh Owner.");
+        }
         throw new AppError(401, "Email atau password salah."); // pesan generik, cegah user enumeration
     }
 

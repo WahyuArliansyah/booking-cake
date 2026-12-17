@@ -29,13 +29,14 @@ import OrdersPage from "./pages/customer/OrdersPage";
 import PaymentPage from "./pages/customer/PaymentPage";
 import ProductDetailPage from "./pages/customer/ProductDetailPage";
 import LoginPage from "./pages/LoginPage";
+import CashiersPage from "./pages/owner/CashiersPage";
 import CategoriesPage from "./pages/owner/CategoriesPage";
 import CustomCakesPage from "./pages/owner/CustomCakesPage";
 import OwnerDashboardPage from "./pages/owner/DashboardPage";
 import ProductionCapacityPage from "./pages/owner/ProductionCapacityPage";
 import ProductsPage from "./pages/owner/ProductsPage";
-import StaffOrdersPage from "./pages/cashier/StaffOrdersPage";
-import StaffPaymentsPage from "./pages/cashier/StaffPaymentsPage";
+import StaffOrdersPage from "./pages/ManajemenPesanan";
+import StaffPaymentsPage from "./pages/VerifikasiPayment";
 import RegisterPage from "./pages/RegisterPage";
 import GuestRoute from "./routes/GuestRoute";
 import ProtectedRoute from "./routes/ProtectedRoute";
@@ -128,6 +129,7 @@ export default function App() {
                 <Route path="custom-cakes" element={<CustomCakesPage />} />
                 <Route path="orders" element={<StaffOrdersPage panelMode="owner" />} />
                 <Route path="payments" element={<StaffPaymentsPage panelMode="owner" />} />
+                <Route path="cashiers" element={<CashiersPage />} />
                 <Route path="*" element={<OwnerDashboardPage />} />
               </Route>
             </Route>
