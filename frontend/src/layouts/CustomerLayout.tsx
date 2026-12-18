@@ -179,7 +179,7 @@ export default function CustomerLayout() {
       {!isProductDetail && (
         <nav
           aria-label="Navigasi Pelanggan Mobile"
-          className="fixed inset-x-5 bottom-[calc(0.8rem+env(safe-area-inset-bottom))] z-30 mx-auto max-w-sm rounded-3xl border border-mocha/60 bg-white/30 p-2 shadow-lg backdrop-blur-xs md:hidden"
+          className="fixed inset-x-5 bottom-[calc(0.8rem+env(safe-area-inset-bottom))] z-30 mx-auto max-w-sm rounded-3xl border border-black/80 bg-ivory/70 p-2 shadow-lg md:hidden"
         >
           <ul className="flex items-center justify-around">
             {customerNavItems.map((item) => (
@@ -190,8 +190,8 @@ export default function CustomerLayout() {
                   aria-label={item.label}
                   className={({ isActive }) =>
                     `flex h-11 w-14 items-center justify-center rounded-2xl transition duration-500 ease-out [-webkit-tap-highlight-color:transparent] active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100 ${isActive
-                      ? "bg-mocha text-ivory"
-                      : "text-warm-gray-dark hover:bg-beige/60 hover:text-mocha"
+                      ? "bg-espresso/90 text-white"
+                      : "text-espresso hover:bg-beige/60 hover:text-mocha"
                     }`
                   }
                 >
@@ -219,8 +219,8 @@ export default function CustomerLayout() {
                 aria-label={isAuthenticated && user ? "Profil saya" : "Masuk"}
                 className={({ isActive }) =>
                   `flex h-11 w-12 items-center justify-center rounded-2xl transition duration-500 ease-out [-webkit-tap-highlight-color:transparent] active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100 ${isActive
-                    ? "bg-mocha text-ivory"
-                    : "text-warm-gray-dark hover:bg-beige/60 hover:text-mocha"
+                    ? "bg-espresso/90 text-white"
+                    : "text-espresso hover:bg-beige/60 hover:text-mocha"
                   }`
                 }
               >

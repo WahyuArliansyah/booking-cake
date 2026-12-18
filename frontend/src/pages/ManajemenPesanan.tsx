@@ -10,7 +10,7 @@ import {
   releaseExpiredOrdersApi,
 } from "../api/staff-api";
 import { AlertIcon, CheckCircleIcon } from "../components/Icons";
-import StaffOrderDetailDialog from "../components/staff/StaffOrderDetailDialog";
+import StaffOrderDetailDialog from "../components/kasir/StaffOrderDetailDialog";
 import type { OrderStatus, OrderType } from "../types/order";
 import type { OrderCountsByStatus, StaffOrder } from "../types/staff";
 import {

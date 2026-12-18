@@ -19,7 +19,7 @@ import { AuthProvider } from "./context/AuthContext";
 import CashierLayout from "./layouts/CashierLayout";
 import CustomerLayout from "./layouts/CustomerLayout";
 import OwnerLayout from "./layouts/OwnerLayout";
-import CashierDashboardPage from "./pages/cashier/DashboardPage";
+import CashierDashboardPage from "./pages/kasir/DashboardPage";
 import BookingPage from "./pages/customer/BookingPage";
 import CatalogPage from "./pages/customer/CatalogPage";
 import CustomCakePage from "./pages/customer/CustomCakePage";

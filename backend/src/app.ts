@@ -11,6 +11,7 @@ import orderRoutes from "./routes/order.routes";
 import paymentRoutes from "./routes/payment.routes";
 import productRoutes from "./routes/product.routes";
 import productionSlotRoutes from "./routes/productionSlot.routes";
+import reportRoutes from "./routes/report.routes";
 
 const app = express();
 
@@ -32,7 +33,8 @@ app.use("/api/production-slots", productionSlotRoutes);
 app.use("/api/orders", orderRoutes);
 app.use("/api/payments", paymentRoutes);
 app.use("/api/cashiers", cashierRoutes);
-// Modul berikutnya: /api/reports, /api/settings, ...
+app.use("/api/reports", reportRoutes);
+// Modul berikutnya: /api/settings, ...
 
 app.use(notFound);
 app.use(errorHandler);
