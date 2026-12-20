@@ -179,51 +179,46 @@ export default function StaffOrdersPage({
         </div>
       )}
 
-      {/* Filter Tab Status */}
-      <div
-        role="tablist"
-        aria-label="Filter status pesanan"
-        className="flex flex-wrap gap-2"
-      >
-        {STATUS_TABS.map((tab) => {
-          const isSelected = statusFilter === tab.id;
-          const badgeCount =
-            tab.id === ""
-              ? counts
-                ? Object.values(counts).reduce((a, b) => a + b, 0)
-                : null
-              : counts?.[tab.id] ?? null;
 
-          return (
-            <button
-              key={tab.id || "all"}
-              type="button"
-              role="tab"
-              aria-selected={isSelected}
-              onClick={() => setStatusFilter(tab.id)}
-              className={`inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${isSelected
-                ? "border-mocha bg-mocha text-ivory"
-                : "border-beige bg-white text-espresso hover:border-gold hover:bg-ivory"
-                }`}
-            >
-              <span>{tab.label}</span>
-              {badgeCount !== null && (
-                <span
-                  className={`rounded-full px-1.5 py-0.5 text-[10px] ${isSelected
-                    ? "bg-white/20 text-ivory"
-                    : "bg-ivory text-mocha"
-                    }`}
-                >
-                  {badgeCount}
-                </span>
-              )}
-            </button>
-          );
-        })}
-      </div>
 
       {/* Filter Bar Pencarian, Tanggal & Jenis */}
-      <div className="grid gap-3 rounded-2xl border border-beige bg-white p-4 shadow-xs sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-3 rounded-2xl border border-beige bg-white p-4 shadow-xs sm:grid-cols-2 lg:grid-cols-5">
+        <div>
+          <label htmlFor="staff-order-status" className="mb-1 block text-xs font-semibold text-espresso">
+            Status Pesanan
+          </label>
+          <div className="relative">
+            <select
+              id="staff-order-status"
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value as "" | OrderStatus)}
+              className="min-h-11 w-full cursor-pointer appearance-none rounded-xl border border-beige bg-ivory/40 py-2 pl-3.5 pr-10 text-sm text-espresso focus:border-mocha focus:outline-none"
+            >
+              {STATUS_TABS.map((tab) => {
+                const badgeCount =
+                  tab.id === ""
+                    ? counts
+                      ? Object.values(counts).reduce((a, b) => a + b, 0)
+                      : null
+                    : counts?.[tab.id] ?? null;
+
+                return (
+                  <option key={tab.id || "all"} value={tab.id}>
+                    {tab.label}
+                    {badgeCount !== null ? ` (${badgeCount})` : ""}
+                  </option>
+                );
+              })}
+            </select>
+            <svg
+              viewBox="0 0 20 20"
+              aria-hidden="true"
+              className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-warm-gray-dark"
+            >
+              <path d="M5 7.5l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </div>
+        </div>
         <search className="sm:col-span-2 lg:col-span-1">
           <label htmlFor="staff-order-search" className="mb-1 block text-xs font-semibold text-espresso">
             Cari Pesanan / Customer

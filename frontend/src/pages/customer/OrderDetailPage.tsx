@@ -123,7 +123,7 @@ export default function OrderDetailPage() {
 
   const sortedHistory = useMemo(() => {
     const list = [...(order?.order_status_history ?? [])];
-    return list.sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
+    return list.sort((a, b) => Date.parse(a.created_at) - Date.parse(b.created_at));
   }, [order?.order_status_history]);
 
   const openCancelDialog = () => {
@@ -487,9 +487,8 @@ export default function OrderDetailPage() {
                             Spesifikasi Custom Cake
                           </span>
                           <span
-                            className={`rounded-full border px-3 py-0.5 font-semibold ${
-                              CUSTOM_APPROVAL_META[customReq.approval_status].badgeClass
-                            }`}
+                            className={`rounded-full border px-3 py-0.5 font-semibold ${CUSTOM_APPROVAL_META[customReq.approval_status].badgeClass
+                              }`}
                           >
                             {CUSTOM_APPROVAL_META[customReq.approval_status].label}
                           </span>

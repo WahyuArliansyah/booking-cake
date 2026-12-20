@@ -99,7 +99,7 @@ export default function StaffOrderDetailDialog({
 
   const sortedHistory = useMemo(() => {
     const list = [...(order?.order_status_history ?? [])];
-    return list.sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
+    return list.sort((a, b) => Date.parse(a.created_at) - Date.parse(b.created_at));
   }, [order?.order_status_history]);
 
   const handleClose = () => {
@@ -411,18 +411,16 @@ export default function StaffOrderDetailDialog({
             </h3>
             <div className="flex flex-wrap gap-2 text-[11px] font-semibold">
               <span
-                className={`rounded-full px-2.5 py-0.5 ${
-                  dpPaid ? "bg-success/15 text-success" : "bg-warning/15 text-warning"
-                }`}
+                className={`rounded-full px-2.5 py-0.5 ${dpPaid ? "bg-success/15 text-success" : "bg-warning/15 text-warning"
+                  }`}
               >
                 {dpPaid ? "DP 50% Lunas" : "DP Belum Lunas"}
               </span>
               <span
-                className={`rounded-full px-2.5 py-0.5 ${
-                  isFullySettled
+                className={`rounded-full px-2.5 py-0.5 ${isFullySettled
                     ? "bg-success/15 text-success"
                     : "bg-beige text-warm-gray-dark"
-                }`}
+                  }`}
               >
                 {isFullySettled ? "Pelunasan Lunas" : "Belum Lunas 100%"}
               </span>

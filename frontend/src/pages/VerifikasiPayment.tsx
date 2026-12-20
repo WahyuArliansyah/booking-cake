@@ -241,34 +241,34 @@ export default function StaffPaymentsPage({
         </div>
       )}
 
-      {/* Filter Tab Status Pembayaran */}
-      <div
-        role="tablist"
-        aria-label="Filter status transaksi pembayaran"
-        className="flex flex-wrap gap-2"
-      >
-        {PAYMENT_STATUS_TABS.map((tab) => {
-          const isSelected = statusFilter === tab.id;
-          return (
-            <button
-              key={tab.id || "all"}
-              type="button"
-              role="tab"
-              aria-selected={isSelected}
-              onClick={() => setStatusFilter(tab.id)}
-              className={`min-h-10 cursor-pointer rounded-full border px-4 py-1.5 text-xs font-semibold transition-colors ${isSelected
-                ? "border-mocha bg-mocha text-ivory"
-                : "border-beige bg-white text-espresso hover:border-gold hover:bg-ivory"
-                }`}
-            >
-              {tab.label}
-            </button>
-          );
-        })}
-      </div>
-
       {/* Filter Pencarian & Dropdown */}
-      <div className="grid gap-3 rounded-2xl border border-beige bg-white p-4 shadow-xs sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-3 rounded-2xl border border-beige bg-white p-4 shadow-xs sm:grid-cols-2 lg:grid-cols-5">
+        <div>
+          <label htmlFor="payment-status-filter" className="mb-1 block text-xs font-semibold text-espresso">
+            Status Pembayaran
+          </label>
+          <div className="relative">
+            <select
+              id="payment-status-filter"
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value as "" | PaymentRowStatus)}
+              className="min-h-11 w-full cursor-pointer appearance-none rounded-xl border border-beige bg-ivory/40 py-2 pl-3.5 pr-10 text-sm text-espresso focus:border-mocha focus:outline-none"
+            >
+              {PAYMENT_STATUS_TABS.map((tab) => (
+                <option key={tab.id || "all"} value={tab.id}>
+                  {tab.label}
+                </option>
+              ))}
+            </select>
+            <svg
+              viewBox="0 0 20 20"
+              aria-hidden="true"
+              className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-warm-gray-dark"
+            >
+              <path d="M5 7.5l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </div>
+        </div>
         <search>
           <label htmlFor="payment-search" className="mb-1 block text-xs font-semibold text-espresso">
             Cari Ref / Order / Customer
