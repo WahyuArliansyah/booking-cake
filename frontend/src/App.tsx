@@ -36,6 +36,7 @@ import OwnerDashboardPage from "./pages/owner/DashboardPage";
 import ProductionCapacityPage from "./pages/owner/ProductionCapacityPage";
 import ProductsPage from "./pages/owner/ProductsPage";
 import ReportsPage from "./pages/owner/ReportsPage";
+import SettingsPage from "./pages/owner/SettingsPage";
 import StaffOrdersPage from "./pages/ManajemenPesanan";
 import StaffPaymentsPage from "./pages/VerifikasiPayment";
 import RegisterPage from "./pages/RegisterPage";
@@ -132,6 +133,7 @@ export default function App() {
                 <Route path="payments" element={<StaffPaymentsPage panelMode="owner" />} />
                 <Route path="cashiers" element={<CashiersPage />} />
                 <Route path="reports" element={<ReportsPage />} />
+                <Route path="settings" element={<SettingsPage />} />
                 <Route path="*" element={<OwnerDashboardPage />} />
               </Route>
             </Route>

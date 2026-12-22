@@ -24,7 +24,7 @@ const ownerNavItems: DashboardNavItem[] = [
   { to: "/owner/payments", label: "Verifikasi Pembayaran" },
   { to: "/owner/cashiers", label: "Manajemen Cashier" },
   { to: "/owner/reports", label: "Laporan Penjualan" },
-  { to: "/owner/settings", label: "Pengaturan Toko", badge: "Segera" },
+  { to: "/owner/settings", label: "Pengaturan Toko" },
 ];
 
 export default function OwnerLayout() {
