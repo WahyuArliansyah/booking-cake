@@ -13,6 +13,7 @@ import {
   type PaymentMethod,
   type PaymentRow,
 } from "../services/payment.service";
+import { getStoreSettings } from "../services/settings.service";
 import { AppError } from "../utils/app-error";
 import { asyncHandler } from "../utils/async-handler";
 import { recordAuditLog } from "../utils/audit-log";
@@ -238,6 +239,7 @@ export const getOrderPaymentSummary = asyncHandler(async (req, res) => {
     .reverse()
     .find((p) => p.payment_status === "pending");
 
+  const storeSettings = activePending ? await getStoreSettings() : null;
   const instructions = activePending
     ? buildSimulationInstructions({
         method: activePending.payment_method,
@@ -245,6 +247,10 @@ export const getOrderPaymentSummary = asyncHandler(async (req, res) => {
         orderNumber: order.order_number,
         amount: Number(activePending.amount),
         referenceNumber: activePending.reference_number,
+        bankName: storeSettings?.simulation_bank_name,
+        accountNumber: storeSettings?.simulation_account_number,
+        accountHolder: storeSettings?.simulation_account_holder,
+        storeName: storeSettings?.store_name,
       })
     : null;
 
@@ -353,13 +359,20 @@ export const initiateDpPayment = asyncHandler(async (req, res) => {
     activePayment = created as PaymentRow;
   }
 
-  const allPayments = await listPaymentsByOrder(order.id);
+  const [allPayments, storeSettings] = await Promise.all([
+    listPaymentsByOrder(order.id),
+    getStoreSettings(),
+  ]);
   const instructions = buildSimulationInstructions({
     method: activePayment.payment_method,
     orderId: order.id,
     orderNumber: order.order_number,
     amount: Number(activePayment.amount),
     referenceNumber: activePayment.reference_number,
+    bankName: storeSettings.simulation_bank_name,
+    accountNumber: storeSettings.simulation_account_number,
+    accountHolder: storeSettings.simulation_account_holder,
+    storeName: storeSettings.store_name,
   });
 
   res.status(pendingDp ? 200 : 201).json({
@@ -775,13 +788,20 @@ export const initiateOrCollectFinalPayment = asyncHandler(async (req, res) => {
     activePayment = created as PaymentRow;
   }
 
-  const allPayments = await listPaymentsByOrder(order.id);
+  const [allPayments, storeSettings] = await Promise.all([
+    listPaymentsByOrder(order.id),
+    getStoreSettings(),
+  ]);
   const instructions = buildSimulationInstructions({
     method: activePayment.payment_method as PaymentMethod,
     orderId: order.id,
     orderNumber: order.order_number,
     amount: Number(activePayment.amount),
     referenceNumber: activePayment.reference_number,
+    bankName: storeSettings.simulation_bank_name,
+    accountNumber: storeSettings.simulation_account_number,
+    accountHolder: storeSettings.simulation_account_holder,
+    storeName: storeSettings.store_name,
   });
 
   res.status(pendingFinal ? 200 : 201).json({

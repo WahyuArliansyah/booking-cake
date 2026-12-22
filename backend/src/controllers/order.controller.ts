@@ -16,6 +16,7 @@ import {
   reserveProductionSlot,
   reserveVariantStock,
 } from "../services/order.service";
+import { getStoreSettings } from "../services/settings.service";
 import { AppError } from "../utils/app-error";
 import { asyncHandler } from "../utils/async-handler";
 
@@ -270,13 +271,28 @@ export const createStandardOrder = asyncHandler(async (req, res) => {
     }
   }
 
-  // Validasi jadwal pengambilan & slot produksi
-  const schedule = await resolvePickupSchedule({
-    productionSlotId: input.production_slot_id,
-    pickupDate: input.pickup_date,
-    pickupTime: input.pickup_time,
-    requireSlot: totalPreorderQty > 0,
-  });
+  // Validasi jadwal pengambilan & slot produksi + pengaturan toko
+  const [schedule, storeSettings] = await Promise.all([
+    resolvePickupSchedule({
+      productionSlotId: input.production_slot_id,
+      pickupDate: input.pickup_date,
+      pickupTime: input.pickup_time,
+      requireSlot: totalPreorderQty > 0,
+    }),
+    getStoreSettings(),
+  ]);
+
+  if (totalPreorderQty > 0 && storeSettings.min_preorder_days > 0) {
+    const minDate = new Date();
+    minDate.setUTCDate(minDate.getUTCDate() + storeSettings.min_preorder_days);
+    const minDateStr = minDate.toISOString().slice(0, 10);
+    if (schedule.pickup_date < minDateStr) {
+      throw new AppError(
+        400,
+        `Pre-order memerlukan persiapan minimal ${storeSettings.min_preorder_days} hari (minimal tanggal ${minDateStr}).`
+      );
+    }
+  }
 
   if (totalPreorderQty > 0 && schedule.slot) {
     const remaining = schedule.slot.capacity - schedule.slot.reserved_capacity;
@@ -314,7 +330,9 @@ export const createStandardOrder = asyncHandler(async (req, res) => {
 
     const pricing = calculateDpBreakdown(orderSubtotal);
     const orderNumber = generateOrderNumber();
-    const reservationExpiresAt = computeReservationExpiry();
+    const reservationExpiresAt = computeReservationExpiry(
+      storeSettings.reservation_expiry_minutes
+    );
 
     const { data: order, error: orderErr } = await supabaseAdmin
       .from("orders")
@@ -569,10 +587,13 @@ export const acceptCustomQuotation = asyncHandler(async (req, res) => {
     await reserveProductionSlot(order.production_slot_id, orderItem.quantity);
   }
 
+  const storeSettings = await getStoreSettings();
   const unitPrice = Number(customReq.proposed_price);
   const subtotal = unitPrice * orderItem.quantity;
   const pricing = calculateDpBreakdown(subtotal);
-  const reservationExpiresAt = computeReservationExpiry();
+  const reservationExpiresAt = computeReservationExpiry(
+    storeSettings.reservation_expiry_minutes
+  );
 
   try {
     await supabaseAdmin

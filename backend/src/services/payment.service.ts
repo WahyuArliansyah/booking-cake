@@ -58,19 +58,29 @@ export function buildSimulationInstructions(params: {
   orderNumber: string;
   amount: number;
   referenceNumber: string | null;
+  bankName?: string;
+  accountNumber?: string;
+  accountHolder?: string;
+  storeName?: string;
 }) {
+  const bankName = params.bankName || "Bank BCA";
+  const accountNumber = params.accountNumber || "8810-0012-3456";
+  const accountHolder =
+    params.accountHolder || "Booking Cake Patisserie (Simulasi)";
+  const storeName = params.storeName || "Booking Cake";
+
   if (params.method === "bank") {
     return {
       is_simulation: true,
-      label: "Transfer Bank BCA",
-      bank_name: "Bank BCA",
-      account_number: "8810-0012-3456",
-      account_holder: "Booking Cake Patisserie (Simulasi)",
+      label: `Transfer ${bankName}`,
+      bank_name: bankName,
+      account_number: accountNumber,
+      account_holder: accountHolder,
       amount: params.amount,
       reference_number: params.referenceNumber,
       steps: [
         "Ini adalah instruksi pembayaran SIMULASI untuk keperluan demonstrasi.",
-        `Transfer nominal tepat sebesar Rp${params.amount.toLocaleString("id-ID")} ke rekening 8810-0012-3456.`,
+        `Transfer nominal tepat sebesar Rp${params.amount.toLocaleString("id-ID")} ke rekening ${accountNumber}.`,
         `Cantumkan nomor pesanan ${params.orderNumber} pada berita transfer simulasi.`,
         "Klik tombol 'Pembayaran Berhasil' setelah selesai.",
       ],
@@ -82,7 +92,7 @@ export function buildSimulationInstructions(params: {
     return {
       is_simulation: true,
       label: "Virtual Account",
-      channel_name: "Booking Cake Virtual Account",
+      channel_name: `${storeName} Virtual Account`,
       va_number: vaNumber,
       amount: params.amount,
       reference_number: params.referenceNumber,
@@ -102,7 +112,7 @@ export function buildSimulationInstructions(params: {
     steps: [
       `Datang ke kasir toko dengan menyebutkan nomor pesanan ${params.orderNumber}.`,
       `Serahkan pembayaran tunai sebesar Rp${params.amount.toLocaleString("id-ID")}.`,
-      "Pembayaran baru dianggap diterima setelah Cashier mengonfirmasi penerimaan uang tunai.",
+      "Pembayaran baru dianggap diterima setelah Kasir mengonfirmasi penerimaan uang tunai.",
     ],
   };
 }

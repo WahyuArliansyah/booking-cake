@@ -30,17 +30,17 @@ const STATUS_TABS: Array<{ id: "" | CustomApprovalStatus; label: string }> = [
   { id: "rejected", label: "Ditolak" },
 ];
 
-const STAT_CARDS: Array<{
-  id: CustomApprovalStatus;
-  label: string;
-  dot: string;
-  ring: string;
-}> = [
-    { id: "pending", label: "Menunggu", dot: "bg-warning", ring: "ring-warning/50" },
-    { id: "approved", label: "Penawaran", dot: "bg-success", ring: "ring-success/50" },
-    { id: "revision", label: "Revisi", dot: "bg-gold", ring: "ring-gold/60" },
-    { id: "rejected", label: "Ditolak", dot: "bg-error", ring: "ring-error/50" },
-  ];
+// const STAT_CARDS: Array<{
+//   id: CustomApprovalStatus;
+//   label: string;
+//   dot: string;
+//   ring: string;
+// }> = [
+//     { id: "pending", label: "Menunggu", dot: "bg-warning", ring: "ring-warning/50" },
+//     { id: "approved", label: "Penawaran", dot: "bg-success", ring: "ring-success/50" },
+//     { id: "revision", label: "Revisi", dot: "bg-gold", ring: "ring-gold/60" },
+//     { id: "rejected", label: "Ditolak", dot: "bg-error", ring: "ring-error/50" },
+//   ];
 
 const BAR_COLOR: Record<CustomApprovalStatus, string> = {
   pending: "bg-warning",
@@ -143,12 +143,10 @@ export default function CustomCakesPage() {
   return (
     <section className="space-y-5">
       <header className="rounded-2xl border border-beige bg-white p-6 shadow-xs">
-        <p className="text-xs font-semibold uppercase tracking-[0.12em] text-mocha">
-          Panel Owner
-        </p>
         <h1 className="mt-1.5 font-serif text-2xl font-medium tracking-tight text-espresso sm:text-3xl">
           Peninjauan Custom Cake
         </h1>
+        <span className="block h-0.5 w-35 bg-gold" />
         <p className="mt-1.5 max-w-2xl text-sm text-warm-gray-dark">
           Tinjau desain customer, tetapkan harga penawaran dan estimasi
           pengerjaan, atau minta revisi/tolak dengan alasan yang jelas.

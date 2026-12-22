@@ -132,11 +132,12 @@ export function calculateDpBreakdown(totalAmount: number) {
   };
 }
 
-/** Menghitung batas waktu kedaluwarsa reservasi (default 30 menit, PRD §9.3). */
-export function computeReservationExpiry(): string {
-  const expiresAt = new Date(
-    Date.now() + env.RESERVATION_EXPIRY_MINUTES * 60 * 1000
-  );
+/** Menghitung batas waktu kedaluwarsa reservasi (default 30 menit, dapat diubah Owner di settings). */
+export function computeReservationExpiry(
+  expiryMinutes: number = env.RESERVATION_EXPIRY_MINUTES
+): string {
+  const safeMinutes = Math.max(1, Math.round(expiryMinutes));
+  const expiresAt = new Date(Date.now() + safeMinutes * 60 * 1000);
   return expiresAt.toISOString();
 }
 
