@@ -14,7 +14,7 @@ import { AlertIcon, ArrowLeftIcon, CheckCircleIcon } from "../../components/Icon
 import type { ProductionSlot } from "../../types/production-slot";
 import { formatJam, formatTanggal } from "../../utils/order-helpers";
 
-const MAX_IMAGE_SIZE = 2 * 1024 * 1024; // 2 MB sesuai backend upload.middleware
+const MAX_IMAGE_SIZE = 5 * 1024 * 1024; // 5 MB sesuai backend upload.middleware
 const ALLOWED_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 
 function getTodayDateString(): string {
@@ -100,7 +100,7 @@ export default function CustomCakePage() {
       return;
     }
     if (file.size > MAX_IMAGE_SIZE) {
-      setFileError("Ukuran gambar referensi maksimal 2 MB.");
+      setFileError("Ukuran gambar referensi maksimal 5 MB.");
       if (fileInputRef.current) fileInputRef.current.value = "";
       return;
     }
@@ -392,7 +392,7 @@ export default function CustomCakePage() {
                   Referensi Gambar Desain (Opsional)
                 </label>
                 <p id="ref-hint" className="mb-2 text-xs text-warm-gray-dark">
-                  Format JPG, PNG, atau WebP dengan ukuran maksimal 2 MB.
+                  Format JPG, PNG, atau WebP dengan ukuran maksimal 5 MB.
                 </p>
                 <input
                   ref={fileInputRef}
@@ -454,11 +454,10 @@ export default function CustomCakePage() {
                 <legend className="sr-only">Metode Jadwal Custom Cake</legend>
                 <div className="grid gap-2.5 sm:grid-cols-2">
                   <label
-                    className={`flex min-h-12 cursor-pointer items-center gap-2.5 rounded-xl border-2 px-4 py-2.5 text-xs transition-colors ${
-                      scheduleMode === "slot"
-                        ? "border-mocha bg-ivory"
-                        : "border-beige bg-white hover:border-gold"
-                    }`}
+                    className={`flex min-h-12 cursor-pointer items-center gap-2.5 rounded-xl border-2 px-4 py-2.5 text-xs transition-colors ${scheduleMode === "slot"
+                      ? "border-mocha bg-ivory"
+                      : "border-beige bg-white hover:border-gold"
+                      }`}
                   >
                     <input
                       type="radio"
@@ -472,11 +471,10 @@ export default function CustomCakePage() {
                     </span>
                   </label>
                   <label
-                    className={`flex min-h-12 cursor-pointer items-center gap-2.5 rounded-xl border-2 px-4 py-2.5 text-xs transition-colors ${
-                      scheduleMode === "manual"
-                        ? "border-mocha bg-ivory"
-                        : "border-beige bg-white hover:border-gold"
-                    }`}
+                    className={`flex min-h-12 cursor-pointer items-center gap-2.5 rounded-xl border-2 px-4 py-2.5 text-xs transition-colors ${scheduleMode === "manual"
+                      ? "border-mocha bg-ivory"
+                      : "border-beige bg-white hover:border-gold"
+                      }`}
                   >
                     <input
                       type="radio"
@@ -500,11 +498,10 @@ export default function CustomCakePage() {
                   return (
                     <label
                       key={slot.id}
-                      className={`flex min-h-14 cursor-pointer items-start gap-3 rounded-xl border-2 p-3.5 text-xs transition-colors ${
-                        checked
-                          ? "border-mocha bg-ivory"
-                          : "border-beige bg-white hover:border-gold"
-                      }`}
+                      className={`flex min-h-14 cursor-pointer items-start gap-3 rounded-xl border-2 p-3.5 text-xs transition-colors ${checked
+                        ? "border-mocha bg-ivory"
+                        : "border-beige bg-white hover:border-gold"
+                        }`}
                     >
                       <input
                         type="radio"

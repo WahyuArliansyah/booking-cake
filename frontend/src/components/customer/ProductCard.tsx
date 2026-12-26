@@ -14,6 +14,7 @@ import {
   getPrimaryImageUrl,
   getTotalReadyStock,
 } from "../../utils/product-helpers";
+import EditorialCard from "./EditorialCard";
 
 interface ProductCardProps {
   product: Product;
@@ -41,6 +42,19 @@ export default function ProductCard({ product, variant = "default" }: ProductCar
     ]
       .filter(Boolean)
       .join(" · ") || "Stok habis";
+
+  if (variant === "editorial") {
+    return (
+      <EditorialCard
+        to={detailUrl}
+        name={product.name}
+        category={getCategoryName(product)}
+        price={formatRupiah(startingPrice)}
+        availability={availability}
+        imageUrl={imageUrl}
+      />
+    );
+  }
 
   return (
     <article className="group flex h-full min-w-0 flex-col">

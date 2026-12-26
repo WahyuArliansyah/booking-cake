@@ -1,447 +1,134 @@
-// =============================================================
-// HOMEPAGE CUSTOMER — PRD §10.1 & §23.8
-// REDESIGN — Modern Luxury Patisserie (Etalase Editorial)
-// Logic, state, API, auth redirect, warna: sesuai PRD.
-// =============================================================
-
 import { useEffect, useState } from "react";
 import { Link, Navigate } from "react-router-dom";
 import { getActiveProductsApi } from "../../api/product-api";
-import BrandCake from "../../components/BrandCake";
+import heroCake from "../../assets/kue-piring.png";
+import storeImg from "../../assets/toko.jpg";
+import kitchenImg from "../../assets/dapur.png";
 import ProductCard from "../../components/customer/ProductCard";
 import LoadingScreen from "../../components/LoadingScreen";
 import { useAuth } from "../../context/AuthContext";
 import { getDefaultRouteByRole } from "../../routes/roleRedirect";
 import type { Product } from "../../types/product";
-import { getPrimaryImageUrl } from "../../utils/product-helpers";
 
-const orderingSteps = [
-  {
-    step: "01",
-    title: "Pilih Produk & Jenis Pesanan",
-    desc: "Pilih kue Ready Stock yang siap diambil, Pre-order sesuai tanggal pilihan Anda, atau ajukan Custom Cake.",
-  },
-  {
-    step: "02",
-    title: "Tentukan Jadwal Pengambilan",
-    desc: "Pilih tanggal dan slot waktu pengambilan di toko sesuai ketersediaan kapasitas produksi.",
-  },
-  {
-    step: "03",
-    title: "Bayar DP 50% & Pantau Status",
-    desc: "Amankan pesanan cukup dengan DP 50%, lalu pantau status hingga kue siap diambil.",
-  },
+const services = [
+  { label: "Ready Stock", icon: "M5 11h14v9H5zM12 4v7M9 7h6" },
+  { label: "Pre-order", icon: "M4 6h16v14H4zM4 10h16M8 3v5M16 3v5" },
+  { label: "Custom Cake", icon: "M4 20l4-1L19 8l-3-3L5 16zM13 8l3 3" },
+  { label: "Ambil Terjadwal", icon: "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 7v5l4 2" },
 ];
 
-const serviceHighlights = [
-  "Ready Stock",
-  "Pre-order",
-  "Custom Cake",
-  "DP 50%",
-  "Ambil Sesuai Jadwal",
-];
-
-// Produk dengan created_at paling baru. Jika field itu tidak dikirim API,
-// produk pertama dari respons yang dipakai.
-function getNewestProduct(products: Product[]): Product | null {
-  const createdAt = (product: Product) =>
-    Date.parse((product as Product & { created_at?: string }).created_at ?? "") || 0;
-  return [...products].sort((a, b) => createdAt(b) - createdAt(a))[0] ?? null;
-}
+const buttonBase =
+  "inline-flex min-h-12 items-center justify-center rounded-full text-center font-bold transition-colors";
+const heroButton = `${buttonBase} whitespace-nowrap px-3 text-xs sm:px-7 sm:text-sm`;
+const container = "mx-auto max-w-6xl px-6";
 
 export default function HomePage() {
   const { user, isAuthenticated, isLoading } = useAuth();
-  const [featuredProducts, setFeaturedProducts] = useState<Product[]>([]);
-  const [loadingProducts, setLoadingProducts] = useState(true);
-  const [newestProduct, setNewestProduct] = useState<Product | null>(null);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let cancelled = false;
-    const loadFeatured = async () => {
+    const load = async () => {
       try {
         const { data } = await getActiveProductsApi();
-        if (!cancelled) {
-          setFeaturedProducts((data.data ?? []).slice(0, 4));
-          setNewestProduct(getNewestProduct(data.data ?? []));
-        }
+        if (!cancelled) setProducts((data.data ?? []).slice(0, 3));
       } catch {
-        if (!cancelled) setFeaturedProducts([]);
+        if (!cancelled) setProducts([]);
       } finally {
-        if (!cancelled) setLoadingProducts(false);
+        if (!cancelled) setLoading(false);
       }
     };
-    void loadFeatured();
+    void load();
     return () => {
       cancelled = true;
     };
   }, []);
 
-  if (isLoading) {
-    return <LoadingScreen message="Memeriksa sesi login Anda..." />;
-  }
-
+  if (isLoading) return <LoadingScreen message="Memeriksa sesi login Anda..." />;
   if (user && (user.role === "owner" || user.role === "cashier")) {
     return <Navigate to={getDefaultRouteByRole(user.role)} replace />;
   }
 
-  const newestImageUrl = newestProduct ? getPrimaryImageUrl(newestProduct) : null;
-
-  // Kelas tombol & judul yang dipakai berulang
-  const buttonBase =
-    "inline-flex min-h-12 items-center justify-center gap-3 rounded-sm px-7 py-3 text-sm font-semibold transition-colors";
-  const secondaryButton = `${buttonBase} border border-mocha/40 text-espresso hover:border-mocha hover:bg-beige/50`;
-  const sectionTitle =
-    "font-serif text-4xl font-medium leading-[1.08] tracking-[-0.01em] sm:text-5xl";
-  const container = "mx-auto max-w-6xl px-5 sm:px-8 lg:px-6";
-
   return (
-    <div className="overflow-x-clip bg-ivory lining-nums text-espresso">
-      {/* ================================================================
-          A. HERO — Teks editorial + etalase lengkung
-          ================================================================ */}
-      <section className="relative border-b border-beige">
-        {/* Tanda vertikal (hanya layar sangat lebar) */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 left-0 hidden w-14 items-center justify-center border-r border-beige min-[1320px]:flex"
-        >
-          <span
-            className="text-xs tracking-[0.12em] text-warm-gray-dark"
-            style={{ writingMode: "vertical-rl", transform: "rotate(180deg)" }}
-          >
-            Booking Cake &middot; Est. 2026
-          </span>
-        </div>
-
-        <div className={`${container} grid gap-12 pt-3 pb-12 sm:py-16 lg:grid-cols-12 lg:items-center lg:gap-14 lg:py-20`}>
-          <div className="min-w-0 lg:col-span-7">
-            <h1
-              className="max-w-2xl break-words font-serif font-medium leading-[1.02] tracking-[-0.015em]"
-              style={{
-                fontSize: "clamp(2.75rem, 1.5rem + 4.4vw, 4.75rem)",
-                textWrap: "balance",
-              }}
-            >
-              {isAuthenticated && user ? (
-                <>
-                  Selamat datang kembali,
-                  <br />
-                  <span className="italic text-mocha">{user.full_name}.</span>
-                </>
-              ) : (
-                <>Kue istimewa yang diambil tepat pada waktunya.</>
-              )}
-            </h1>
-
-            <p
-              className="mt-6 max-w-lg text-base leading-[1.8] text-warm-gray-dark"
-              style={{ textWrap: "pretty" }}
-            >
-              Cek stok Ready Stock secara langsung, pesan Pre-order untuk acara
-              spesial, atau ajukan Custom Cake dengan desain impian Anda. Cukup{" "}
-              <strong className="font-semibold text-espresso">DP 50%</strong> untuk
-              mengamankan pesanan.
-            </p>
-
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-              <Link
-                to="/catalog"
-                className={`${buttonBase} bg-mocha text-ivory hover:bg-mocha-dark`}
-              >
-                Jelajahi Katalog
-                <ArrowIcon />
-              </Link>
-              {!isAuthenticated ? (
-                <Link to="/login" className={secondaryButton}>
-                  Masuk / Daftar
-                </Link>
-              ) : (
-                <Link to="/orders" className={secondaryButton}>
-                  Lihat Pesanan
-                </Link>
-              )}
-            </div>
-
-            {/* Informasi layanan */}
-            <dl className="mt-12 grid max-w-xl grid-cols-3 gap-3 border-t border-mocha/25 pt-5 sm:gap-6">
-              {[
-                { k: "Ready Stock", v: "Realtime" },
-                { k: "Pre-order", v: "Terjadwal" },
-                { k: "Custom Cake", v: "By Request" },
-              ].map((item) => (
-                <div key={item.k}>
-                  <dt className="text-xs text-warm-gray-dark">{item.k}</dt>
-                  <dd className="mt-1 font-serif text-xl font-semibold italic text-mocha sm:text-2xl">
-                    {item.v}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-
-          {/* Etalase lengkung: foto produk terbaru, BrandCake sebagai cadangan */}
-          <div className="mx-auto w-full max-w-[21rem] sm:max-w-sm lg:col-span-5 lg:max-w-none">
-            <div className="rounded-t-full border border-gold p-2">
-              <div className="aspect-[4/5] overflow-hidden rounded-t-full bg-mocha-dark">
-                {loadingProducts ? (
-                  <div className="h-full w-full bg-mocha motion-safe:animate-pulse" />
-                ) : newestImageUrl ? (
-                  <div className="relative h-full">
-                    {/* Latar: foto yang sama, diburamkan untuk mengisi bingkai */}
-                    <img
-                      src={newestImageUrl}
-                      alt=""
-                      aria-hidden="true"
-                      className="absolute inset-0 h-full w-full scale-125 object-cover blur-2xl "
-                    />
-                    {/* Foto utuh; padding menjaga sudutnya tidak terpotong lengkungan */}
-                    <div className="absolute inset-0 flex items-center justify-center px-[8%] pt-[26%] pb-[8%]">
-                      <img
-                        src={newestImageUrl}
-                        alt={newestProduct?.name ?? ""}
-                        className="block max-h-full min-h-0 max-w-full min-w-0 rounded-t-[30%] rounded-b-xl"
-                      />
-                    </div>
-                  </div>
-                ) : (
-                  <div className="flex h-full items-end px-5 pb-6 sm:px-8">
-                    <BrandCake className="block h-auto w-full" />
-                  </div>
-                )}
-              </div>
-            </div>
-            <p className="mt-4 break-words text-center font-serif text-xl italic text-mocha">
-              New Cake{newestProduct ? ` (${newestProduct.name})` : ""}
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* ================================================================
-          B. INFORMASI LAYANAN
-          ================================================================ */}
-      <div className="border-b border-beige bg-beige/45">
-        <ul
-          className={`${container} grid grid-cols-[auto_auto] justify-between gap-x-3 gap-y-2 py-5 font-serif text-lg font-semibold text-mocha-dark sm:grid-cols-3 sm:justify-normal lg:flex lg:items-center lg:justify-between`}
-        >
-          {serviceHighlights.map((label) => (
-            <li key={label} className="flex items-center gap-2.5">
-              <span className="h-1.5 w-1.5 shrink-0 rotate-45 bg-gold" aria-hidden="true" />
-              {label}
-            </li>
-          ))}
-          <li className="italic lg:border-l lg:border-mocha/25 lg:pl-8">Booking Cake</li>
-        </ul>
-      </div>
-
-      {/* ================================================================
-          C. PRODUK UNGGULAN
-          ================================================================ */}
-      <section
-        aria-labelledby="featured-heading"
-        className={`${container} py-16 sm:py-20 lg:py-28`}
-      >
-        <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
-          <div>
-            <h2 id="featured-heading" className={sectionTitle}>
-              Produk Terbaru
-            </h2>
-            <p className="mt-3 text-sm text-warm-gray-dark">
-              Pilihan Patisserie &middot; Vol. 01
-            </p>
-          </div>
-          <Link
-            to="/catalog"
-            className="group inline-flex min-h-11 items-center gap-3 border-b border-gold text-sm font-semibold transition-colors hover:border-mocha hover:text-mocha"
-          >
-            Semua Katalog
-            <ArrowIcon />
-          </Link>
-        </div>
-
-        {loadingProducts ? (
-          <div
-            className="mt-10 grid gap-y-8 sm:grid-cols-2 sm:gap-x-6 sm:gap-y-12 lg:mt-14 lg:grid-cols-4"
-            role="status"
-            aria-label="Memuat produk terbaru"
-          >
-            {[1, 2, 3, 4].map((item) => (
-              <div
-                key={item}
-                className="grid grid-cols-[7.5rem_1fr] gap-4 motion-safe:animate-pulse sm:block"
-              >
-                <div className="aspect-[4/5] bg-beige/70" />
-                <div className="space-y-3 pt-1 sm:mt-4">
-                  <div className="h-3 w-1/3 bg-beige/70" />
-                  <div className="h-5 w-3/4 bg-beige/70" />
-                  <div className="h-3 w-full bg-beige/70" />
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : featuredProducts.length === 0 ? (
-          <div className="mt-10 border-y border-mocha/25 py-16 lg:mt-14">
-            <p className="font-serif text-3xl font-medium italic text-mocha">
-              Katalog Segera Hadir
-            </p>
-            <p className="mt-3 max-w-sm text-sm leading-relaxed text-warm-gray-dark">
-              Produk aktif yang ditambahkan oleh Owner akan muncul otomatis di sini.
-            </p>
-          </div>
-        ) : (
-          <div className="mt-10 grid gap-y-8 sm:grid-cols-2 sm:gap-x-6 sm:gap-y-12 lg:mt-14 lg:grid-cols-4">
-            {featuredProducts.map((product, index) => (
-              <ProductCard
-                key={product.id}
-                product={product}
-                variant="editorial"
-                index={index}
-              />
-            ))}
-          </div>
-        )}
-      </section>
-
-      {/* ================================================================
-          D. CARA PEMESANAN
-          ================================================================ */}
-      <section
-        aria-labelledby="how-to-order-heading"
-        className="border-t border-beige bg-beige/45"
-      >
-        <div className={`${container} grid gap-10 py-16 sm:py-20 lg:grid-cols-12 lg:gap-14 lg:py-28`}>
-          <div className="lg:col-span-5">
-            <p className="text-sm font-semibold text-mocha">Mudah &amp; Terjadwal</p>
-            <h2
-              id="how-to-order-heading"
-              className={`${sectionTitle} mt-3`}
-              style={{ textWrap: "balance" }}
-            >
-              Cara Pemesanan di Booking Cake.
-            </h2>
-            <p
-              className="mt-5 max-w-xs text-base leading-[1.75] text-mocha-dark"
-              style={{ textWrap: "pretty" }}
-            >
-              Tiga langkah sederhana dari memilih kue hingga siap diambil di toko.
-            </p>
-          </div>
-
-          <ol className="border-t border-mocha/30 lg:col-span-7">
-            {orderingSteps.map((item) => (
-              <li
-                key={item.step}
-                className="grid grid-cols-[3.5rem_1fr] gap-4 border-b border-mocha/30 py-8 sm:grid-cols-[6rem_1fr] sm:gap-6"
-              >
-                <span
-                  className="font-serif text-4xl font-medium italic leading-none text-mocha sm:text-6xl"
-                  aria-hidden="true"
-                >
-                  {item.step}
-                </span>
-                <div>
-                  <h3 className="font-serif text-2xl font-semibold leading-tight sm:text-[1.75rem]">
-                    {item.title}
-                  </h3>
-                  <p
-                    className="mt-3 max-w-md text-[0.95rem] leading-[1.75] text-mocha-dark"
-                    style={{ textWrap: "pretty" }}
-                  >
-                    {item.desc}
-                  </p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      {/* ================================================================
-          E. MANIFESTO
-          ================================================================ */}
-      <section className="border-t border-beige">
-        <div className={`${container} grid gap-6 py-20 sm:py-24 lg:grid-cols-12 lg:gap-14 lg:py-32`}>
-          <p className="font-serif text-2xl italic text-mocha lg:col-span-3 lg:pt-2">
-            Manifesto
-          </p>
-          <figure className="lg:col-span-9">
-            <blockquote
-              className="max-w-3xl font-serif text-[1.75rem] font-medium leading-[1.35] sm:text-4xl sm:leading-[1.3] lg:text-[2.75rem]"
-              style={{ textWrap: "pretty" }}
-            >
-              &ldquo;Setiap kue dipanggang segar di dapur kami. Dengan sistem
-              pemesanan terjadwal, Anda memastikan kue favorit selalu tersedia
-              saat dibutuhkan&mdash;tanpa antre, tanpa kecewa.&rdquo;
-            </blockquote>
-            <figcaption className="mt-8 flex items-center gap-3 text-sm text-warm-gray-dark">
-              <span className="h-px w-10 bg-gold" aria-hidden="true" />
-              Dapur Booking Cake
-            </figcaption>
-          </figure>
-        </div>
-      </section>
-
-      {/* ================================================================
-          F. CTA
-          ================================================================ */}
+    <div className="bg-ivory text-espresso">
       <section className="bg-espresso text-ivory">
-        <div className={`${container} grid gap-10 py-16 sm:py-20 lg:grid-cols-12 lg:items-end lg:py-24`}>
-          <div className="lg:col-span-8">
-            <p className="text-sm font-semibold text-gold">Siap Memesan?</p>
-            <h2
-              className="mt-4 max-w-2xl font-serif text-[2.5rem] font-medium leading-[1.08] sm:text-6xl"
-              style={{ textWrap: "balance" }}
-            >
-              Kue impian Anda hanya satu klik lagi.
-            </h2>
-            <p
-              className="mt-5 max-w-md text-base leading-[1.75] text-ivory/80"
-              style={{ textWrap: "pretty" }}
-            >
-              Mulai dari Ready Stock, Pre-order, hingga Custom Cake&mdash;semuanya
-              bisa diatur dari sini.
-            </p>
+        <div className={`${container} grid min-h-[calc(100dvh-68px)] content-evenly items-center gap-3 pt-3 pb-24 lg:min-h-[500px] lg:content-center lg:gap-6 lg:py-10 lg:grid-cols-2`}>
+          <div className="contents lg:block">
+            <div>
+              <h1 className="text-balance font-serif text-[clamp(1.75rem,7.8vw,2.5rem)] lg:text-7xl font-semibold leading-[1.05] lg:text-7xl lg:leading-none">
+                Kue istimewa yang diambil tepat pada waktunya.
+              </h1>
+              <p className="mt-3 text-sm sm:text-base lg:mt-5 max-w-md leading-relaxed text-beige">
+                Ready Stock, Pre-order, dan Custom Cake. Amankan pesanan dengan DP 50%.
+              </p>
+            </div>
+            <div className="order-last grid grid-cols-2 gap-2.5 sm:flex sm:flex-row sm:gap-3 lg:mt-8">
+              <Link to="/catalog" className={`${heroButton} bg-ivory text-espresso hover:bg-beige`}>
+                Jelajahi Katalog
+              </Link>
+              <Link
+                to={isAuthenticated ? "/orders" : "/custom-cake"}
+                className={`${heroButton} border border-gold hover:bg-white/10`}
+              >
+                {isAuthenticated ? "Lihat Pesanan" : "Custom Kue"}
+              </Link>
+            </div>
           </div>
-          <div className="flex lg:col-span-4 lg:justify-end">
-            <Link
-              to="/catalog"
-              className={`${buttonBase} min-h-14 w-full bg-gold text-espresso hover:bg-ivory focus-visible:outline-ivory sm:w-auto sm:px-10`}
-            >
-              Pesan Sekarang
-              <ArrowIcon />
+          <img src={heroCake} alt="Kue mousse cokelat di atas piring keramik" className="mx-auto h-[31dvh] min-h-[160px] max-h-[280px] w-auto object-contain lg:h-auto lg:max-h-none lg:w-full lg:max-w-[540px]" />
+        </div>
+      </section>
+
+      <ul className={`${container} grid grid-cols-2 gap-y-6 py-8 md:grid-cols-4 md:divide-x md:divide-beige`}>
+        {services.map((item) => (
+          <li key={item.label} className="flex flex-col items-center gap-2 font-serif text-lg font-semibold md:text-xl">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} className="h-8 w-8 text-mocha" aria-hidden="true">
+              <path d={item.icon} />
+            </svg>
+            {item.label}
+          </li>
+        ))}
+      </ul>
+
+      <section aria-labelledby="latest" className={`${container} grid gap-8 py-6 lg:grid-cols-[300px_1fr] lg:items-center`}>
+        <img src={storeImg} alt="Etalase toko" className="h-[300px] w-full rounded-t-full object-cover lg:h-[440px]" />
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 id="latest" className="font-serif text-4xl font-semibold lg:text-[3.25rem]">Produk Terbaru</h2>
+            <Link to="/catalog" className="inline-flex min-h-11 items-center border-b border-gold text-sm font-bold text-mocha">
+              Semua katalog
             </Link>
           </div>
+          {loading ? (
+            <p role="status" className="mt-6 text-warm-gray-dark">Memuat produk…</p>
+          ) : products.length === 0 ? (
+            <p className="mt-6 font-serif text-2xl italic text-mocha">Katalog Segera Hadir</p>
+          ) : (
+            <div className="mt-6 grid gap-3 sm:grid-cols-3 sm:gap-4">
+              {products.map((product) => (
+                <ProductCard key={product.id} product={product} variant="editorial" />
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
-      {/* ================================================================
-          G. INFORMASI PENUTUP
-          ================================================================ */}
-      <div className="bg-ivory">
-        <div className={`${container} flex flex-col gap-2 py-8 sm:flex-row sm:items-baseline sm:justify-between`}>
-          <p className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:gap-4">
-            <span className="font-serif text-2xl font-semibold">Booking Cake</span>
-          </p>
-          <p className="font-serif text-lg italic text-mocha">Est. 2026</p>
+      <section className={`${container} py-6`}>
+        <div className="flex flex-col-reverse overflow-hidden rounded-2xl bg-espresso text-ivory md:h-[400px] md:flex-row md:items-center md:justify-between">
+          <div className="p-6 md:p-10">
+            <h2 className="max-w-md text-balance font-serif text-4xl font-semibold italic leading-tight md:text-5xl">
+              Dipanggang segar, siap saat dibutuhkan.
+            </h2>
+            <Link to="/catalog" className={`${buttonBase} mt-6 bg-gold px-7 text-sm text-espresso hover:bg-ivory`}>
+              Pesan Sekarang
+            </Link>
+          </div>
+          <div className="relative h-[300px] md:h-full md:w-1/2">
+            <img src={kitchenImg} alt="Gula halus diayak di atas pastry" loading="lazy" className="h-full w-full object-cover object-[50%_40%]" />
+            <div aria-hidden="true" className="absolute inset-y-0 left-0 hidden w-44 bg-linear-to-r from-espresso to-transparent md:block" />
+          </div>
         </div>
-      </div>
+      </section>
     </div>
-  );
-}
-
-function ArrowIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.6"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className="h-4 w-4 shrink-0"
-      aria-hidden="true"
-    >
-      <path d="M5 12h14M13 6l6 6-6 6" />
-    </svg>
   );
 }

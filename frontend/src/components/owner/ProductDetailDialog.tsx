@@ -189,8 +189,8 @@ export default function ProductDetailDialog({
       setErrorMessage("Format gambar harus JPG, PNG, atau WebP.");
       return;
     }
-    if (file.size > 2 * 1024 * 1024) {
-      setErrorMessage("Ukuran gambar maksimal 2 MB.");
+    if (file.size > 5 * 1024 * 1024) {
+      setErrorMessage("Ukuran gambar maksimal 5 MB.");
       return;
     }
 
@@ -496,8 +496,8 @@ export default function ProductDetailDialog({
                 {isSavingVariant
                   ? "Menyimpan..."
                   : editingVariant
-                  ? "Simpan Perubahan Varian"
-                  : "+ Tambah Varian"}
+                    ? "Simpan Perubahan Varian"
+                    : "+ Tambah Varian"}
               </button>
             </div>
           </form>
@@ -509,7 +509,7 @@ export default function ProductDetailDialog({
             <div>
               <h2 className="text-base font-bold text-espresso">Foto Produk</h2>
               <p className="text-xs text-warm-gray-dark">
-                Format JPG, PNG, atau WebP (maksimal 2 MB).
+                Format JPG, PNG, atau WebP (maksimal 5 MB).
               </p>
             </div>
 

@@ -221,8 +221,8 @@ export default function OrderDetailPage() {
       e.target.value = "";
       return;
     }
-    if (file.size > 2 * 1024 * 1024) {
-      setReviseError("Ukuran gambar referensi maksimal 2 MB.");
+    if (file.size > 5 * 1024 * 1024) {
+      setReviseError("Ukuran gambar referensi maksimal 5 MB.");
       e.target.value = "";
       return;
     }

@@ -2,7 +2,7 @@ import { RequestHandler } from "express";
 import multer from "multer";
 import { AppError } from "../utils/app-error";
 
-// Batas maksimal ukuran gambar: 2 MB (sesuai PRD §14.5 & §15 No. 18)
+// Batas maksimal ukuran gambar: 5 MB
 const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024;
 
 const ALLOWED_MIME_TYPES = new Map<string, string>([
@@ -81,7 +81,7 @@ export const uploadProductImageMiddleware: RequestHandler = (req, res, next) => 
 
     if (err instanceof multer.MulterError) {
       if (err.code === "LIMIT_FILE_SIZE") {
-        next(new AppError(400, "Ukuran gambar maksimal 2 MB."));
+        next(new AppError(400, "Ukuran gambar maksimal 5 MB."));
         return;
       }
       next(new AppError(400, `Upload gagal: ${err.message}`));
